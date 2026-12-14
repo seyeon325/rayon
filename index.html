@@ -65,7 +65,7 @@ body:not([data-state=home]) .table{border-style:solid}
 .drop span{color:var(--sub);font-size:12px}
 .table.drag{background:rgba(57,255,20,.12)}
 .shot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub);font-family:var(--px);font-size:10px;letter-spacing:2px;background:repeating-linear-gradient(45deg,#0a120a 0 8px,#07100a 8px 16px)}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.shot img,.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #imgB{filter:grayscale(1) invert(1) contrast(1.3) sepia(1) hue-rotate(60deg) saturate(4);clip-path:inset(0 0 100% 0)}
 #scanline{position:absolute;left:0;right:0;height:4px;background:var(--neon);box-shadow:0 0 18px 4px rgba(57,255,20,.7);top:0;display:none}
 .xbtn{position:absolute;right:10px;top:10px;z-index:4;background:var(--ink);border:2px solid var(--neon);color:var(--neon);font-family:var(--px);font-size:10px;letter-spacing:1px;padding:4px 8px}
@@ -144,6 +144,9 @@ body:not([data-state=home]) .table{border-style:solid}
 .ev.ok summary{font-weight:700}
 .ev p{margin:0;padding:0 0 12px;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
 .err{display:flex;gap:10px;font-size:13px;padding:5px 0}.err i{width:8px;height:8px;background:var(--neon);margin-top:6px;flex:none}
+.help{font-size:12px!important;border-left:2px solid var(--dim);padding:0 0 0 8px!important;margin:0 0 12px!important}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{width:min(360px,100%);text-align:center}.mbox img{width:100%;border:2px solid var(--neon);display:block}
 .shake{animation:shake .3s steps(3)}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .pop{animation:pop .25s steps(3) both}@keyframes pop{from{transform:scale(.92);opacity:0}}
 </style>
@@ -158,11 +161,11 @@ body:not([data-state=home]) .table{border-style:solid}
   <div class="left">
    <div>
     <div class="table" id="table"><i class="rt"></i><i class="rl"></i><i class="cross"></i><i class="idle"></i><div class="readout" id="readout">TABLE 01 · READY</div><div class="pins" id="pins"></div><div class="stamp" id="stamp" hidden></div>
-     <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span>이미지를 눌러서 고르거나 끌어다 놓으세요</span></label>
-     <div class="shot" id="shot" hidden><span id="noprev">NO PREVIEW</span><img id="imgA" alt="검사 중인 이미지" hidden><img id="imgB" alt="" hidden><i id="scanline"></i></div>
+     <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span>이미지·영상을 고르거나, 끌어다 놓거나, 붙여넣으세요</span></label>
+     <div class="shot" id="shot" hidden><span id="noprev">NO PREVIEW</span><img id="imgA" alt="검사 중인 이미지" hidden><img id="imgB" alt="" hidden><video id="vid" muted playsinline loop hidden></video><i id="scanline"></i></div>
      <button class="xbtn s-done" id="xbtn" onclick="toggleX()" hidden>X-RAY</button>
     </div>
-    <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="file" accept="image/*,video/*" hidden>
     <div class="fname s-scan s-done" id="fileLine"></div>
     <div class="sub s-home" style="margin-top:10px">제작 기록 · AI 표시 · 생성기 이름 · 카메라 정보를 읽어요. 파일은 이 기기 밖으로 나가지 않아요.</div>
    </div>
@@ -170,16 +173,16 @@ body:not([data-state=home]) .table{border-style:solid}
 
   <div class="right">
    <!-- HOME -->
-   <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble"><b>뭐든 올려봐!</b>의심 가는 이미지, 내가 속까지 비춰볼게.</div></div>
+   <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>뭐든 올려봐!</b>의심 가는 이미지, 내가 속까지 비춰볼게.</div></div>
    <div class="s-home">
     <div class="sub" style="margin-bottom:6px">링크 분석 <span class="tag off">준비 중</span> 지금은 예시 결과만 볼 수 있어요</div>
     <div class="linkrow"><input id="link" placeholder="SNS 링크 붙여넣기" aria-label="SNS 링크"><button onclick="startLink()">예시 보기</button></div>
     <div class="chips"><span class="sub">샘플</span><button onclick="sample('gpt')">ChatGPT 형식</button><button onclick="sample('gem')">Gemini 형식</button><button onclick="sample('sd')">SD 형식</button><button onclick="sample('shot')">스크린샷</button></div>
    </div>
-   <div class="s-home"><div class="label">RECENT</div>
+   <div class="s-home"><div class="label">RECENT</div><div style="text-align:right;margin-top:6px"><button class="sub" style="text-decoration:underline" onclick="clearHistory()">내 기록 지우기</button></div>
     <ul class="list" id="recent">
-     <li><div class="t"><b>초원 풍경 영상</b><small>예시 · Instagram</small></div><span class="lab">부분 생성</span></li>
-     <li><div class="t"><b>꽃 이미지</b><small>예시 · 스크린샷</small></div><span class="lab" style="color:var(--sub)">판단 어려움</span></li>
+     <li data-ex="1"><div class="t"><b>초원 풍경 영상</b><small>예시 · Instagram</small></div><span class="lab">부분 생성</span></li>
+     <li data-ex="1"><div class="t"><b>꽃 이미지</b><small>예시 · 스크린샷</small></div><span class="lab" style="color:var(--sub)">판단 어려움</span></li>
     </ul></div>
    <details class="s-home sub"><summary style="cursor:pointer;color:var(--neon)">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
 
@@ -209,7 +212,7 @@ body:not([data-state=home]) .table{border-style:solid}
     </div></div>
 
    <!-- EVIDENCE (result + unsure) -->
-   <div class="s-done"><div class="label">EVIDENCE</div><div class="sum" id="sum"></div><div id="evList"></div>
+   <div class="s-done"><div class="label">EVIDENCE</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><div class="sum" id="sum" style="margin:0"></div><button class="tag" onclick="makeCard()">결과 카드</button></div><div id="evList"></div>
     <div class="sub" style="margin:12px 0;font-size:11px">※ AI를 썼는지와 내용이 사실인지는 다른 문제예요. 파일의 기록은 지우거나 바꿀 수 있어요.</div>
     </div>
    <div class="actions s-done"><button class="btn" onclick="setState('home')">다른 파일 검사하기</button><button class="btn sec" id="copyBtn" onclick="copyResult()">결과 복사</button></div>
@@ -217,6 +220,7 @@ body:not([data-state=home]) .table{border-style:solid}
  </div>
 </div></div>
 
+<div id="modal" hidden><div class="mbox"><img id="cardImg" alt="결과 카드"><div class="sub" style="margin:10px 0">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</div><button class="btn sec" onclick="document.getElementById('modal').hidden=true">닫기</button></div></div>
 <script>
 /* ================= RAY sprite ================= */
 const BODY=[
@@ -228,6 +232,7 @@ const BONES=[[9,12],[11,12],[13,12],[15,12],[17,12],[10,13],[10,14],[10,15],[12,
 const MOODS={Idle:{eye:[[17,3],[18,3],[17,4],[18,4]]},Scan:{eye:[[17,3],[18,3],[17,4],[18,4]],xray:'scan'},
  Found:{eye:[[17,3],[18,3],[19,3],[17,4],[18,4],[19,4]],xray:'full',sym:[[27,0],[27,1],[27,2],[27,4]]},
  Unsure:{eye:[[18,4]],sym:[[25,0],[26,0],[27,0],[27,1],[26,2],[26,4]]},
+ Wow:{eye:[[17,3],[18,3],[19,3],[17,4],[18,4],[19,4]],sym:[[27,0],[27,1],[27,2],[27,4]]},
  Done:{eye:[[17,4],[18,3],[19,4]],sym:[[27,0],[26,1],[28,1],[27,2]]}};
 const OY=3,NEON='#39FF14',INK='#050505';
 const isB=(x,y,eye)=>y>=0&&y<22&&x>=0&&x<26&&BODY[y][x]==='G'&&!eye.some(e=>e[0]===x&&e[1]===y);
@@ -240,11 +245,16 @@ function drawRay(cv,mood,k,reveal,blink){const m=MOODS[mood],c=cv.getContext('2d
  c.fillStyle=NEON;(m.sym||[]).forEach(s=>c.fillRect(s[0]*k,s[1]*k,k,k));}
 const $=id=>document.getElementById(id);
 drawRay($('rayHi'),'Idle',4);drawRay($('rayScan'),'Scan',4,.5);drawRay($('rayRes'),'Found',3);drawRay($('rayUn'),'Unsure',3);
-setInterval(()=>{drawRay($('rayHi'),'Idle',4,null,true);setTimeout(()=>drawRay($('rayHi'),'Idle',4),130);},3200);
+let hi='idle',lastAct=Date.now();
+function setHi(m){if(hi===m)return;hi=m;const b=$('hiSay');b.textContent='';if(m==='wow'){b.append(el('b','','오, 그거 줘봐!'),'검사대에 놓으면 바로 비춰볼게.');drawRay($('rayHi'),'Wow',4);}
+ else if(m==='sleep'){b.append(el('b','','zZ...'),'심심해. 아무 이미지나 올려줘.');drawRay($('rayHi'),'Idle',4,null,true);}
+ else{b.append(el('b','','뭐든 올려봐!'),'의심 가는 이미지, 내가 속까지 비춰볼게.');drawRay($('rayHi'),'Idle',4);}}
+setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');return;}drawRay($('rayHi'),'Idle',4,null,true);setTimeout(()=>hi==='idle'&&drawRay($('rayHi'),'Idle',4),130);}},3200);
+['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
 function setView(v){document.body.dataset.view=v;$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
-function setState(s){document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}}
+function setState(s){document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||cur.video||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}}
 if(window.innerWidth>=1000)setView('web');
 
 /* ================= real file analysis ================= */
@@ -256,7 +266,8 @@ function tiff(buf,p){const o={};if(p<0||p+8>buf.length)return o;const le=buf[p]=
  return o;}
 async function inflate(b){try{return new TextDecoder().decode(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());}catch(e){return '';}}
 async function analyze(file){
- const buf=new Uint8Array(await file.slice(0,40*1024*1024).arrayBuffer());
+ const MB=1048576;let buf;if(file.size<=40*MB)buf=new Uint8Array(await file.arrayBuffer());else{const a=new Uint8Array(await file.slice(0,24*MB).arrayBuffer()),b=new Uint8Array(await file.slice(file.size-16*MB).arrayBuffer());buf=new Uint8Array(a.length+b.length);buf.set(a);buf.set(b,a.length);}
+ const isVid=file.type.startsWith('video/');
  const txt=new TextDecoder('latin1').decode(buf),utf=(a,b)=>new TextDecoder().decode(buf.subarray(a,b));
  const isPNG=buf[0]===0x89&&txt.substr(1,3)==='PNG',isJPG=buf[0]===0xFF&&buf[1]===0xD8,isWebP=txt.startsWith('RIFF')&&txt.substr(8,4)==='WEBP';
  const fmt=isPNG?'PNG':isJPG?'JPEG':isWebP?'WEBP':(file.type.split('/')[1]||'FILE').toUpperCase();
@@ -286,22 +297,28 @@ async function analyze(file){
    [/Adobe Firefly/,'Adobe Firefly',0],[/Black Forest Labs|black-forest-labs|FLUX\.1/,'FLUX',0],[/Ideogram/,'Ideogram',0],[/Canva/,'Canva AI',0],[/Stability AI/,'Stability AI',0],
    [/Meta AI|Imagined with AI|Meta Platforms/,'Meta AI',0],[/Google/,'Google AI',0]];
   for(const [re,name,strong] of G){if(re.test(all)&&(strong?c2pa||aiFull||aiPart:aiFull||aiPart||/Firefly/.test(name))){gen=name;issuer=strong&&c2pa;break;}}}
- let w=0,h=0,url='';try{const bm=await createImageBitmap(file);w=bm.width;h=bm.height;bm.close&&bm.close();url=URL.createObjectURL(file);}catch(e){}
+ let w=0,h=0,url='';if(isVid)url=URL.createObjectURL(file);else try{const bm=await createImageBitmap(file);w=bm.width;h=bm.height;bm.close&&bm.close();url=URL.createObjectURL(file);}catch(e){}
+ let cinfo='';if(c2pa){const A={'c2pa.created':'생성','c2pa.opened':'열기','c2pa.placed':'합성','c2pa.edited':'편집','c2pa.cropped':'자르기','c2pa.resized':'크기 변경','c2pa.color_adjustments':'색 보정','c2pa.filtered':'필터','c2pa.drawing':'그리기','c2pa.converted':'형식 변환','c2pa.published':'게시'};
+  const acts=Object.keys(A).map(k=>[all.indexOf(k),A[k]]).filter(a=>a[0]>=0).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+  const dm=all.slice(all.indexOf('c2pa')).match(/20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d/);
+  const iss=(all.match(/OpenAI OpCo, LLC|Google LLC|Adobe Inc|Microsoft Corporation|xAI Corp|Truepic|Leica Camera AG|Sony Corporation|Nikon Corporation|Canon Inc|Samsung Electronics/)||[])[0];
+  cinfo=(iss?' 발급: '+iss+'.':'')+(dm?' 기록 시각: '+dm[0].replace('T',' ')+'.':'')+(acts.length?' 이력: '+acts.join(' → ')+'.':'');}
+ const aiSize=w&&!make&&!model&&['1024x1024','1024x1536','1536x1024','1024x1792','1792x1024','512x512','768x768','1344x768','768x1344','1152x896','896x1152','1216x832','832x1216','2048x2048','1408x768','768x1408'].includes(w+'x'+h);
  const noMeta=!make&&!model&&!software&&!c2pa&&!Object.keys(texts).length;
  const shot=/screenshot|screen shot|스크린샷|캡처|capture/i.test(file.name)||(isPNG&&noMeta&&w&&h/w>1.9&&h/w<2.4);
  const firefly=/Firefly/.test(gen);
  let verdict='unsure';
  if(aiPart&&!aiFull)verdict='partial';else if((gen&&!firefly)||aiFull)verdict='ai';else if(firefly)verdict='partial';else if(make||model)verdict='clean';
  const ev=[
-  c2pa?{n:'제작 기록 (C2PA)',st:'ok',tag:'찾음',d:'콘텐츠 자격 증명이 파일에 들어 있어요. 서명이 유효한지까지는 이 프로토타입에서 검증하지 않아요.'}:{n:'제작 기록 (C2PA)',st:'no',tag:'없음',d:'SNS에서 저장하거나 캡처하면 지워지는 경우가 많아요.'},
+  c2pa?{n:'제작 기록 (C2PA)',st:'ok',tag:'찾음',d:'콘텐츠 자격 증명이 파일에 들어 있어요.'+cinfo+' 서명이 유효한지까지는 검증하지 않아요.'}:{n:'제작 기록 (C2PA)',st:'no',tag:'없음',d:'SNS에서 저장하거나 캡처하면 지워지는 경우가 많아요.'},
   aiFull?{n:'AI 표시',key:1,st:'ok',tag:'AI 생성',d:'디지털 소스 유형이 "AI로 생성한 미디어"로 적혀 있어요.'}:aiPart?{n:'AI 표시',key:1,st:'ok',tag:'부분 AI',d:'디지털 소스 유형이 "AI 요소가 합성된 미디어"로 적혀 있어요.'}:{n:'AI 표시',st:'no',tag:'없음',d:'없다고 해서 AI를 안 쓴 건 아니에요.'},
   gen?{n:'생성기 이름',key:1,st:'ok',tag:'찾음',d:gen+' 기록이 파일에 남아 있어요.'+(issuer?' 제작 기록의 발급자·도구 이름에서 읽었어요.':'')+(snip?' → '+snip.slice(0,140)+(snip.length>140?'…':''):'')}:{n:'생성기 이름',st:'no',tag:'없음',d:'알려진 생성 도구의 서명을 찾지 못했어요.'},
   (make||model)?{n:'카메라 정보',st:'est',tag:'찾음',d:[make,model].filter(Boolean).join(' ')+(software?' · '+software:'')+' · 이 기록은 수정될 수 있어요.'}:software?{n:'카메라 정보',st:'est',tag:'편집 기록만',d:'카메라 정보는 없고 소프트웨어 기록만 있어요: '+software}:{n:'카메라 정보',st:'no',tag:'없음',d:'촬영 기기나 편집 프로그램 기록이 없어요.'},
   {n:'숨은 워터마크 (SynthID)',st:'no',tag:'못 읽음',d:'Google과 OpenAI 이미지에는 픽셀에 숨은 워터마크가 들어가지만, 각 회사의 검증 도구에서만 확인돼요.'},
-  {n:'파일 상태',st:shot||(w&&w<600)?'est':'ok',tag:shot?'캡처 추정':(w&&w<600)?'작은 이미지':'정상',d:fmt+(w?' · '+w+'×'+h+'px':'')+' · '+(file.size/1024).toFixed(0)+'KB'+(shot?' · 화면 캡처로 보여요.':'')}];
+  {n:'파일 상태',st:shot||aiSize||(w&&w<600)?'est':'ok',tag:shot?'캡처 추정':aiSize?'생성기 기본 크기':(w&&w<600)?'작은 이미지':'정상',d:fmt+(isVid?' 영상':'')+(w?' · '+w+'×'+h+'px':'')+' · '+(file.size>MB?(file.size/MB).toFixed(1)+'MB':(file.size/1024).toFixed(0)+'KB')+(shot?' · 화면 캡처로 보여요.':'')+(aiSize?' · 생성 도구가 기본으로 내보내는 크기와 같아요. 약한 단서라 판정에는 쓰지 않아요.':'')}];
  const reasons=[];if(shot)reasons.push('화면 캡처로 보여요');if(!c2pa)reasons.push('제작 기록(C2PA)이 없어요');if(noMeta)reasons.push('카메라·편집 기록이 모두 지워져 있어요');if(w&&w<600)reasons.push('이미지가 작아요 (가로 '+w+'px)');
  reasons.push('픽셀을 보고 추측하는 탐지 모델은 이 프로토타입에 없어요');
- return {name:file.name,src:fmt,verdict,gen,ev,reasons,url,make,model};}
+ return {name:file.name,src:fmt,verdict,gen,ev,reasons,url,make,model,video:isVid};}
 
 
 const demoResult=()=>({name:$('link').value.trim()||'링크',src:'LINK',demo:true,verdict:'partial',gen:'',url:'',reasons:[],ev:[
@@ -318,11 +335,19 @@ $('dropLabel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e
 const tb=$('table');['dragenter','dragover'].forEach(t=>tb.addEventListener(t,e=>{e.preventDefault();tb.classList.add('drag');}));
 ['dragleave','drop'].forEach(t=>tb.addEventListener(t,e=>{e.preventDefault();tb.classList.remove('drag');}));
 ['dragenter','dragover'].forEach(t=>tb.addEventListener(t,()=>{if(document.body.dataset.state==='home')$('readout').textContent='DROP TO SCAN';}));tb.addEventListener('dragleave',()=>{if(document.body.dataset.state==='home')$('readout').textContent='TABLE 01 · READY';});
+['dragenter','dragover'].forEach(t=>tb.addEventListener(t,()=>setHi('wow')));['dragleave','drop'].forEach(t=>tb.addEventListener(t,()=>setHi('idle')));
+addEventListener('paste',e=>{const f=e.clipboardData&&[...e.clipboardData.files][0];if(f&&document.body.dataset.state==='home'){e.preventDefault();handleFile(f);}});
 tb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f);});
-async function handleFile(file){let res;try{res=await analyze(file);}catch(e){res={name:file.name,src:'FILE',verdict:'unsure',ev:[],reasons:['파일을 읽지 못했어요. 이미지 파일인지 확인해 주세요.'],url:''};}runScan(res,file.name);}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.state==='scan')cancelScan();});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true;});
+function hiMsg(t,d){hi='msg';const b=$('hiSay');b.textContent='';b.append(el('b','',t),d);drawRay($('rayHi'),'Unsure',4);tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake');setTimeout(()=>{if(hi==='msg')setHi('idle');},4500);}
+async function handleFile(file,more){if(document.body.dataset.state==='scan')return;
+ if(!/^(image|video)\//.test(file.type)){setState('home');hiMsg('이건 못 읽어','이미지나 영상 파일만 검사할 수 있어.');return;}
+ if(file.size>500*1048576){setState('home');hiMsg('너무 커','500MB보다 작은 파일로 올려줘.');return;}
+let res;try{res=await analyze(file);}catch(e){res={name:file.name,src:'FILE',verdict:'unsure',ev:[],reasons:['파일을 읽지 못했어요. 이미지 파일인지 확인해 주세요.'],url:''};}runScan(res,file.name);}
 function startLink(){const f=$('link');if(!f.value.trim()){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');f.focus();return;}runScan(demoResult(),'링크 · 예시 결과 (링크 분석은 서버가 필요해요)');}
 function runScan(res,label){cur=res;cancelAnimationFrame(raf);
- const A=$('imgA'),B=$('imgB');A.hidden=B.hidden=!res.url;$('noprev').hidden=!!res.url;$('noprev').textContent=res.demo?'DEMO · NO PREVIEW':'NO PREVIEW';if(res.url){A.src=res.url;B.src=res.url;}
+ const A=$('imgA'),B=$('imgB');A.hidden=B.hidden=!res.url||res.video;const vd=$('vid');vd.hidden=!res.video;if(res.video){vd.src=res.url;vd.play().catch(()=>{});}else{vd.pause();vd.removeAttribute('src');}$('noprev').hidden=!!res.url;$('noprev').textContent=res.demo?'DEMO · NO PREVIEW':'NO PREVIEW';if(res.url&&!res.video){A.src=res.url;B.src=res.url;}
  $('fileLine').textContent=res.name;$('scanLog').textContent=label;$('prog').innerHTML='<i></i>'.repeat(20);setState('scan');setX(0);
  const marks=[.15,.38,.58,.8,.97],msgs=['파일을 읽는 중...','제작 기록 보는 중...','AI 표시 찾는 중...','생성기 이름 찾는 중...','카메라 정보 보는 중...','정리하는 중...'];
  const T=matchMedia('(prefers-reduced-motion:reduce)').matches?300:3400,t0=performance.now(),line=$('scanline');line.style.display='block';$('pins').textContent='';$('stamp').hidden=true;let shown=0;const PIN=[['파일',5],['제작 기록',0],['AI 표시',1],['생성기',2],['카메라',3]];
@@ -336,10 +361,26 @@ function runScan(res,label){cur=res;cancelAnimationFrame(raf);
 function copyResult(){if(!cur)return;const G={ai:'AI 생성',partial:'부분 생성·합성',clean:'AI 기록 없음',unsure:'판단 어려움'}[cur.verdict];const t='[RAYON] '+cur.name+'\n판정: '+G+(cur.gen?' ('+cur.gen+')':'')+'\n'+cur.ev.map(v=>'- '+v.n+': '+v.tag).join('\n')+'\n※ 파일에 남은 기록을 읽은 결과예요.';
  const b=$('copyBtn');navigator.clipboard.writeText(t).then(()=>{b.textContent='복사했어요';},()=>{b.textContent='복사하지 못했어요';}).finally(()=>setTimeout(()=>b.textContent='결과 복사',1600));}
 function cancelScan(){cancelAnimationFrame(raf);$('scanline').style.display='none';setState('home');}
+const HELP={'제작 기록 (C2PA)':'사진·영상이 어떤 도구로 만들어지고 고쳐졌는지 파일에 적어 두는 표준 기록이에요. 카메라, 편집 앱, AI 도구가 남겨요.','AI 표시':'"이 파일은 AI가 만들었다"고 파일 안에 적어 두는 표준 표시예요. 플랫폼의 AI 라벨이 주로 이걸 보고 붙어요.','생성기 이름':'어떤 AI 도구가 만들었는지 알려주는 이름이나 설정값이에요.','카메라 정보':'찍은 기기와 편집 프로그램 이름이에요. 누구나 지우거나 바꿀 수 있어서 참고용이에요.','숨은 워터마크 (SynthID)':'눈에 안 보이게 픽셀에 심는 표시예요. 캡처해도 남는 경우가 있지만, 만든 회사의 도구로만 읽을 수 있어요.'};
+const LABELS={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',unsure:'판단 어려움'};
+function addRecent(n,meta,v){const li=el('li'),t=el('div','t');t.append(el('b','',n),el('small','',meta));li.append(t);const lab=el('span','lab',LABELS[v]);if(v==='unsure')lab.style.color='var(--sub)';li.append(lab);$('recent').prepend(li);}
+let saved=[];try{saved=JSON.parse(localStorage.getItem('rayon-history')||'[]');}catch(e){}
+saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v));
+function clearHistory(){saved=[];try{localStorage.removeItem('rayon-history');}catch(e){}[...$('recent').children].forEach(li=>{if(!li.dataset.ex)li.remove();});}
+function makeCard(){if(!cur)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),N='#39FF14';x.fillStyle='#050505';x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(57,255,20,.18)';for(let i=18;i<W;i+=36)for(let j=18;j<H;j+=36)x.fillRect(i,j,3,3);x.strokeStyle=N;x.lineWidth=8;x.strokeRect(36,36,W-72,H-72);
+ x.fillStyle=N;x.fillRect(36,36,W-72,70);x.fillStyle='#050505';x.font='700 34px Silkscreen,monospace';x.fillText('RAYON · X-RAY REPORT',64,84);
+ const r=document.createElement('canvas');drawRay(r,cur.verdict==='unsure'?'Unsure':cur.verdict==='clean'?'Done':'Found',14);x.imageSmoothingEnabled=false;x.drawImage(r,80,150);
+ const K="'Galmuri11','Noto Sans KR',sans-serif";x.fillStyle='#7F9A7A';x.font='32px '+K;x.fillText('AI 사용 정도',560,260);x.fillStyle='#EFFFEA';x.font='700 '+(cur.verdict==='partial'?76:92)+'px '+K;x.fillText(cur.verdict==='partial'?'부분 생성':LABELS[cur.verdict],556,370);
+ x.fillStyle=N;x.font='34px '+K;x.fillText(cur.demo?'예시 결과':cur.verdict==='unsure'?'기록 부족':cur.verdict==='clean'?'추정':'기록 확인',560,430);
+ x.fillStyle='#EFFFEA';x.font="34px 'Noto Sans KR',sans-serif";let nm=cur.name;while(x.measureText(nm).width>900&&nm.length>8)nm=nm.slice(0,-2);x.fillText(nm+(nm!==cur.name?'…':''),80,620);
+ x.fillStyle='#238C14';x.fillRect(80,650,W-160,4);let y=730;const ord=v=>v.key?0:v.st==='no'?2:1;[...cur.ev].sort((a,b)=>ord(a)-ord(b)).slice(0,6).forEach(v=>{x.fillStyle=v.st==='no'?'#7F9A7A':'#EFFFEA';x.font=(v.key?'700 ':'')+"36px 'Noto Sans KR',sans-serif";x.fillText(v.n,80,y);x.fillStyle=v.st==='no'?'#7F9A7A':N;x.textAlign='right';x.fillText(v.tag,W-80,y);x.textAlign='left';y+=78;});
+ x.fillStyle='#7F9A7A';x.font="28px 'Noto Sans KR',sans-serif";x.fillText('파일에 남은 기록을 읽은 결과예요. 내용이 사실인지와는 다른 문제예요.',80,H-90);
+ $('cardImg').src=c.toDataURL('image/png');$('modal').hidden=false;$('modal').querySelector('button').focus();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function show(res){const G={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',unsure:'판단 어려움'}[res.verdict],st=$('stamp');st.textContent=G;st.hidden=false;st.style.animation='none';void st.offsetWidth;st.style.animation='';$('readout').textContent='DONE · '+{ai:'AI GENERATED',partial:'PARTLY AI',clean:'NO TRACE',unsure:'UNKNOWN'}[res.verdict];
  const L=$('evList');L.textContent='';const ord={ok:1,est:2,no:3},rank=v=>v.key?0:ord[v.st];
- [...res.ev].sort((a,b)=>rank(a)-rank(b)).forEach(v=>{const d=el('details','ev '+(v.key?'ok':''));if(v.key)d.open=true;const s=el('summary');s.append(el('span','',v.n),el('span','tag'+(v.st==='no'?' off':v.key?' fill':''),v.tag));d.append(s,el('p','',v.d));L.appendChild(d);});
+ [...res.ev].sort((a,b)=>rank(a)-rank(b)).forEach(v=>{const d=el('details','ev '+(v.key?'ok':''));if(v.key)d.open=true;const s=el('summary');s.append(el('span','',v.n),el('span','tag'+(v.st==='no'?' off':v.key?' fill':''),v.tag));d.append(s,el('p','',v.d));if(HELP[v.n])d.append(el('p','help','이게 뭐예요? '+HELP[v.n]));L.appendChild(d);});
  const recs=res.ev.filter(v=>v.n!=='파일 상태'),S=$('sum');S.textContent='';S.append('기록 '+recs.length+'종 중 ',el('b','',recs.filter(v=>v.st!=='no').length+'종'),' 찾음 · 눌러서 자세히');
  if(res.verdict==='unsure'){$('unSay').textContent=res.ev.length?'이 기록만으론 모르겠어. AI를 안 썼다는 뜻은 아니야.':res.reasons[0];setState('unsure');const w=$('errWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
  else{const V={ai:{mood:'Found',bar:'FOUND.EXE',t:'흔적 찾았어!',g:'AI 생성',tag:'기록 확인',fill:1,lv:2,say:(res.gen||'AI 생성 표시')+' 기록이 파일에 남아 있어.',desc:'파일 안에 생성 도구가 남긴 기록이 들어 있어요. 추측이 아니라 기록을 읽은 결과예요. 다만 기록의 서명까지 검증한 것은 아니에요.'},
@@ -348,8 +389,8 @@ function show(res){const G={ai:'AI 생성',partial:'부분 생성',clean:'AI 기
   drawRay($('rayRes'),V.mood,3);$('resBar').textContent=V.bar;const sy=$('resSay');sy.textContent='';sy.append(V.say);$('resGrade').textContent=V.g;$('resTag').textContent=V.tag;$('resTag').className='tag'+(V.fill?' fill':'');$('resDemo').hidden=!res.demo;$('resDesc').textContent=V.desc;
   const lv=[...$('levels').children],lb=[...$('lv').children];lv.forEach(d=>d.className='');lb.forEach((d,i)=>d.className=i===V.lv?'cur':'');for(let i=0;i<=V.lv;i++)setTimeout(()=>lv[i].className=i===V.lv?'cur':'on',150+i*160);
   setState('result');const w=$('resWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
- const li=el('li'),t=el('div','t');t.append(el('b','',res.name),el('small','',(res.demo?'예시 · ':'')+res.src+' · 방금'));li.append(t);
- const lab=el('span','lab',{ai:'AI 생성',partial:'부분 생성',clean:'흔적 없음',unsure:'판단 어려움'}[res.verdict]);if(res.verdict==='unsure')lab.style.color='var(--sub)';li.append(lab);$('recent').prepend(li);}
+ addRecent(res.name,(res.demo?'예시 · ':'')+res.src+' · 방금',res.verdict);
+ if(!res.demo){saved.push({n:res.name,s:res.src,v:res.verdict,t:Date.now()});saved=saved.slice(-20);try{localStorage.setItem('rayon-history',JSON.stringify(saved));}catch(e){}}}
 
 /* ================= samples: test files built in the browser, analysed like any upload ================= */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return ~c>>>0;};})();
