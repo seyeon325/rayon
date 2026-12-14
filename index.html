@@ -145,6 +145,18 @@ body:not([data-state=home]) .table{border-style:solid}
 .ev p{margin:0;padding:0 0 12px;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
 .err{display:flex;gap:10px;font-size:13px;padding:5px 0}.err i{width:8px;height:8px;background:var(--neon);margin-top:6px;flex:none}
 .help{font-size:12px!important;border-left:2px solid var(--dim);padding:0 0 0 8px!important;margin:0 0 12px!important}
+#ob{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
+.obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
+.obody{padding:24px 20px 20px;text-align:center}
+.obody canvas{image-rendering:pixelated;margin:0 auto 20px;display:block}
+.obody h2{font-family:var(--kpx);font-size:20px;color:var(--text);margin:0 0 10px;line-height:1.35}
+.obody p{font-family:var(--kr);font-size:14px;line-height:1.6;color:var(--sub);margin:0;min-height:68px}
+.odots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.odots i{width:8px;height:8px;border:2px solid var(--dim)}
+.odots i.on{background:var(--neon);border-color:var(--neon)}
+.oskip{display:block;margin:12px auto 0;font-family:var(--kr);font-size:13px;color:var(--sub);text-decoration:underline;background:none;border:0;min-height:32px;cursor:pointer}
+.helpb{font-family:var(--px);font-size:11px;color:var(--neon);background:var(--ink);border:2px solid var(--neon);width:28px;height:28px;margin-left:10px;cursor:pointer;vertical-align:middle}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{width:min(360px,100%);text-align:center}.mbox img{width:100%;border:2px solid var(--neon);display:block}
 .shake{animation:shake .3s steps(3)}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -156,7 +168,7 @@ body:not([data-state=home]) .table{border-style:solid}
 
 <div class="wrap"><div class="device" id="device">
  <div class="statusbar"><span>9:41</span><b><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i></b></div>
- <div class="head"><h1>RAYON</h1><small>X-RAY LAB · LOCAL ONLY</small></div>
+ <div class="head"><h1>RAYON</h1><small>X-RAY LAB · LOCAL ONLY<button class="helpb" onclick="openOb()" aria-label="안내 다시 보기">?</button></small></div>
  <div class="scroll" id="scroll">
   <div class="left">
    <div>
@@ -220,6 +232,7 @@ body:not([data-state=home]) .table{border-style:solid}
  </div>
 </div></div>
 
+<div id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obT"><div class="obox"><div class="obar"><span>HELLO.EXE</span><span id="obN">1/3</span></div><div class="obody"><canvas id="obRay"></canvas><h2 id="obT"></h2><p id="obD"></p><div class="odots" id="obDots"><i></i><i></i><i></i></div><button class="btn" id="obNext" onclick="obStep(1)">다음</button><button class="oskip" id="obSkip" onclick="closeOb()">건너뛰기</button></div></div></div>
 <div id="modal" hidden><div class="mbox"><img id="cardImg" alt="결과 카드"><div class="sub" style="margin:10px 0">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</div><button class="btn sec" onclick="document.getElementById('modal').hidden=true">닫기</button></div></div>
 <script>
 /* ================= RAY sprite ================= */
@@ -338,7 +351,7 @@ const tb=$('table');['dragenter','dragover'].forEach(t=>tb.addEventListener(t,e=
 ['dragenter','dragover'].forEach(t=>tb.addEventListener(t,()=>setHi('wow')));['dragleave','drop'].forEach(t=>tb.addEventListener(t,()=>setHi('idle')));
 addEventListener('paste',e=>{const f=e.clipboardData&&[...e.clipboardData.files][0];if(f&&document.body.dataset.state==='home'){e.preventDefault();handleFile(f);}});
 tb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f);});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.state==='scan')cancelScan();});
+addEventListener('keydown',e=>{if(!$('ob').hidden){if(e.key==='ArrowRight')obStep(1);else if(e.key==='ArrowLeft')obStep(-1);else if(e.key==='Escape')closeOb();return;}if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.state==='scan')cancelScan();});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true;});
 function hiMsg(t,d){hi='msg';const b=$('hiSay');b.textContent='';b.append(el('b','',t),d);drawRay($('rayHi'),'Unsure',4);tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake');setTimeout(()=>{if(hi==='msg')setHi('idle');},4500);}
 async function handleFile(file,more){if(document.body.dataset.state==='scan')return;
@@ -366,6 +379,11 @@ const LABELS={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',un
 function addRecent(n,meta,v){const li=el('li'),t=el('div','t');t.append(el('b','',n),el('small','',meta));li.append(t);const lab=el('span','lab',LABELS[v]);if(v==='unsure')lab.style.color='var(--sub)';li.append(lab);$('recent').prepend(li);}
 let saved=[];try{saved=JSON.parse(localStorage.getItem('rayon-history')||'[]');}catch(e){}
 saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v));
+const OB=[['Idle',0,'안녕, 난 레이야','SNS에서 본 이미지나 영상이 AI로 만든 건지 궁금할 때, 검사대에 올려줘.'],['Scan',1,'엑스레이로 비춰볼게','파일 안에 남은 기록을 읽어. 제작 기록, AI 표시, 생성기 이름 같은 것들.'],['Unsure',0,'모르면 모른다고 할게','기록이 없으면 추측하지 않고 "판단 어려움"이라고 말해. 파일은 이 기기 밖으로 안 나가.']];let obI=0;
+function obDraw(){const o=OB[obI];drawRay($('obRay'),o[0],5,o[1]);$('obT').textContent=o[2];$('obD').textContent=o[3];$('obN').textContent=(obI+1)+'/3';[...$('obDots').children].forEach((d,i)=>d.classList.toggle('on',i===obI));$('obNext').textContent=obI===2?'검사 시작하기':'다음';$('obSkip').style.visibility=obI===2?'hidden':'visible';}
+function openOb(){obI=0;obDraw();$('ob').hidden=false;$('obNext').focus();}
+function closeOb(){$('ob').hidden=true;try{localStorage.setItem('rayon-onboarded','1');}catch(e){}}
+function obStep(d){if(obI+d>2){closeOb();return;}obI=Math.max(0,obI+d);obDraw();}
 function clearHistory(){saved=[];try{localStorage.removeItem('rayon-history');}catch(e){}[...$('recent').children].forEach(li=>{if(!li.dataset.ex)li.remove();});}
 function makeCard(){if(!cur)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),N='#39FF14';x.fillStyle='#050505';x.fillRect(0,0,W,H);
  x.fillStyle='rgba(57,255,20,.18)';for(let i=18;i<W;i+=36)for(let j=18;j<H;j+=36)x.fillRect(i,j,3,3);x.strokeStyle=N;x.lineWidth=8;x.strokeRect(36,36,W-72,H-72);
@@ -403,6 +421,8 @@ function sample(kind){const c=document.createElement('canvas');c.width=kind==='s
   if(kind==='gpt'){add('caBX',enc('jumb jumd c2pa urn:c2pa:sample c2pa.actions c2pa.created digitalSourceType http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia softwareAgent gpt-image issuer OpenAI OpCo, LLC'));name='ChatGPT Image sample.png';}
   if(kind==='gem'){add('caBX',enc('jumb jumd c2pa urn:c2pa:sample c2pa.actions c2pa.created digitalSourceType http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia claim_generator Google Media Processing Services'));name='Gemini_Generated_Image_sample.png';}
   handleFile(new File([bytes],name,{type:'image/png'}));},'image/png');}
+
+try{if(!localStorage.getItem('rayon-onboarded'))openOb();}catch(e){}
 </script>
 </body>
 </html>
