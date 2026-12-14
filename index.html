@@ -70,6 +70,21 @@ body:not([data-state=home]) .table{border-style:solid}
 #scanline{position:absolute;left:0;right:0;height:4px;background:var(--neon);box-shadow:0 0 18px 4px rgba(57,255,20,.7);top:0;display:none}
 .xbtn{position:absolute;right:10px;top:10px;z-index:4;background:var(--ink);border:2px solid var(--neon);color:var(--neon);font-family:var(--px);font-size:10px;letter-spacing:1px;padding:4px 8px}
 .xbtn.on{background:var(--neon);color:var(--ink)}
+.rt,.rl{position:absolute;z-index:2;pointer-events:none;opacity:.9}
+.rt{left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--neon) 0 2px,transparent 2px 60px) 0 0/100% 10px no-repeat,repeating-linear-gradient(90deg,var(--dim) 0 2px,transparent 2px 12px) 0 0/100% 5px no-repeat}
+.rl{top:0;bottom:0;left:0;width:10px;background:repeating-linear-gradient(0deg,var(--neon) 0 2px,transparent 2px 60px) 0 0/10px 100% no-repeat,repeating-linear-gradient(0deg,var(--dim) 0 2px,transparent 2px 12px) 0 0/5px 100% no-repeat}
+.cross{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--dim),var(--dim)) 50% 0/1px 100% no-repeat,linear-gradient(var(--dim),var(--dim)) 0 50%/100% 1px no-repeat;opacity:.45}
+.idle{position:absolute;left:0;right:0;height:2px;background:var(--neon);opacity:.3;animation:sweep 4s linear infinite;pointer-events:none}
+@keyframes sweep{from{top:0}to{top:100%}}
+.readout{position:absolute;left:16px;bottom:10px;z-index:4;font-family:var(--px);font-size:10px;letter-spacing:1px;color:var(--neon);background:var(--ink);padding:2px 6px}
+.readout::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pins{position:absolute;left:34px;top:16px;right:80px;z-index:4;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.pins span{font-family:var(--px);font-size:10px;letter-spacing:1px;background:var(--ink);border:2px solid var(--dim);color:var(--sub);padding:2px 6px;animation:pop .2s steps(3) both}
+.pins span.ok{border-color:var(--neon);background:var(--neon);color:var(--ink)}
+.stamp{position:absolute;right:28px;bottom:34px;z-index:4;transform:rotate(-8deg);border:4px solid var(--neon);outline:2px solid var(--ink);background:var(--ink);color:var(--neon);font-family:var(--kpx);font-weight:700;font-size:22px;padding:4px 14px;animation:stamp .25s steps(3) both}
+@keyframes stamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}}
+[data-state=home] .pins,[data-state=home] .stamp,[data-state=scan] .stamp,body:not([data-state=home]) .cross,body:not([data-state=home]) .idle{display:none}
 .fname{font-family:var(--px);font-size:10px;color:var(--sub);letter-spacing:1px;margin-top:8px;overflow-wrap:anywhere}
 /* ray + speech */
 .say{display:flex;gap:12px;align-items:center}
@@ -136,7 +151,7 @@ body:not([data-state=home]) .table{border-style:solid}
  <div class="scroll" id="scroll">
   <div class="left">
    <div>
-    <div class="table" id="table">
+    <div class="table" id="table"><i class="rt"></i><i class="rl"></i><i class="cross"></i><i class="idle"></i><div class="readout" id="readout">TABLE 01 · READY</div><div class="pins" id="pins"></div><div class="stamp" id="stamp" hidden></div>
      <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span>이미지를 눌러서 고르거나 끌어다 놓으세요</span></label>
      <div class="shot" id="shot" hidden><span id="noprev">NO PREVIEW</span><img id="imgA" alt="검사 중인 이미지" hidden><img id="imgB" alt="" hidden><i id="scanline"></i></div>
      <button class="xbtn s-done" id="xbtn" onclick="toggleX()" hidden>X-RAY</button>
@@ -222,7 +237,7 @@ setInterval(()=>{drawRay($('rayHi'),'Idle',4,null,true);setTimeout(()=>drawRay($
 
 /* ================= view / state ================= */
 function setView(v){document.body.dataset.view=v;$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
-function setState(s){document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||s==='home'||s==='scan';if(s==='home'){setX(0);}}
+function setState(s){document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}}
 if(window.innerWidth>=1000)setView('web');
 
 /* ================= real file analysis ================= */
@@ -295,6 +310,7 @@ $('file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
 $('dropLabel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
 const tb=$('table');['dragenter','dragover'].forEach(t=>tb.addEventListener(t,e=>{e.preventDefault();tb.classList.add('drag');}));
 ['dragleave','drop'].forEach(t=>tb.addEventListener(t,e=>{e.preventDefault();tb.classList.remove('drag');}));
+['dragenter','dragover'].forEach(t=>tb.addEventListener(t,()=>{if(document.body.dataset.state==='home')$('readout').textContent='DROP TO SCAN';}));tb.addEventListener('dragleave',()=>{if(document.body.dataset.state==='home')$('readout').textContent='TABLE 01 · READY';});
 tb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f);});
 async function handleFile(file){let res;try{res=await analyze(file);}catch(e){res={name:file.name,src:'FILE',verdict:'unsure',ev:[],reasons:['파일을 읽지 못했어요. 이미지 파일인지 확인해 주세요.'],url:''};}runScan(res,file.name);}
 function startLink(){const f=$('link');if(!f.value.trim()){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');f.focus();return;}runScan(demoResult(),'링크 · 예시 결과 (링크 분석은 서버가 필요해요)');}
@@ -302,16 +318,17 @@ function runScan(res,label){cur=res;cancelAnimationFrame(raf);
  const A=$('imgA'),B=$('imgB');A.hidden=B.hidden=!res.url;$('noprev').hidden=!!res.url;$('noprev').textContent=res.demo?'DEMO · NO PREVIEW':'NO PREVIEW';if(res.url){A.src=res.url;B.src=res.url;}
  $('fileLine').textContent=res.name;$('scanLog').textContent=label;$('prog').innerHTML='<i></i>'.repeat(20);setState('scan');setX(0);
  const steps=[...document.querySelectorAll('#steps li')],marks=[.15,.38,.58,.8,.97],msgs=['파일을 읽는 중...','제작 기록 보는 중...','AI 표시 찾는 중...','생성기 이름 찾는 중...','카메라 정보 보는 중...','정리하는 중...'];
- const T=3400,t0=performance.now(),line=$('scanline');line.style.display='block';
+ const T=3400,t0=performance.now(),line=$('scanline');line.style.display='block';$('pins').textContent='';$('stamp').hidden=true;let shown=0;const PIN=[['FILE',5],['C2PA',0],['AI TAG',1],['GEN',2],['CAM',3]];
  (function frame(now){const q=Math.min(1,(now-t0)/T);
   $('prog').querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on',(i+.5)/20<=q));$('pct').textContent=Math.round(q*100)+'%';
   line.style.top='calc('+q*100+'% - 2px)';$('imgB').style.clipPath='inset(0 0 '+(100-q*100)+'% 0)';drawRay($('rayScan'),'Scan',4,q);
-  let done=0;steps.forEach((li,i)=>{li.className=q>=marks[i]?'done':(i===0||q>=marks[i-1])?'active':'';if(q>=marks[i])done++;});$('scanMsg').textContent=msgs[done];
+  let done=0;steps.forEach((li,i)=>{li.className=q>=marks[i]?'done':(i===0||q>=marks[i-1])?'active':'';if(q>=marks[i])done++;});$('scanMsg').textContent=msgs[done];$('readout').textContent='SCAN Y '+String(Math.round(q*100)).padStart(3,'0')+'%';
+  while(shown<done){const [k,i]=PIN[shown++],v=res.ev[i]||res.ev[shown-1];if(v){const p=el('span',v.st==='ok'?'ok':'',k+' '+(k==='GEN'&&res.gen?res.gen.split(' (')[0].split(' · ')[0]:v.tag));$('pins').appendChild(p);}}
   if(q<1){raf=requestAnimationFrame(frame);return;}
   setTimeout(()=>{line.style.display='none';setX(0);show(res);},450);})(t0);}
 function cancelScan(){cancelAnimationFrame(raf);$('scanline').style.display='none';setState('home');}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-function show(res){
+function show(res){const G={ai:'AI 생성',partial:'부분 생성',clean:'흔적 없음',unsure:'판단 어려움'}[res.verdict],st=$('stamp');st.textContent=G;st.hidden=false;st.style.animation='none';void st.offsetWidth;st.style.animation='';$('readout').textContent='DONE · '+{ai:'AI GENERATED',partial:'PARTLY AI',clean:'NO TRACE',unsure:'UNKNOWN'}[res.verdict];
  const L=$('evList');L.textContent='';const ord={ok:0,est:1,no:2};
  [...res.ev].sort((a,b)=>ord[a.st]-ord[b.st]).forEach(v=>{const d=el('details','ev '+v.st);if(v.st==='ok')d.open=true;const s=el('summary');s.append(el('span','',v.n),el('span','tag'+(v.st==='no'?' off':v.st==='ok'?' fill':''),v.tag));d.append(s,el('p','',v.d));L.appendChild(d);});
  const cnt=k=>res.ev.filter(v=>v.st===k).length,S=$('sum');S.textContent='';S.append('확인 ',el('b','',cnt('ok')),' · 추정 ',el('b','',cnt('est')),' · 확인 불가 ',el('b','',cnt('no')));
