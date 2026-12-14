@@ -112,7 +112,7 @@ body:not([data-state=home]) .table{border-style:solid}
 [data-view=app] .actions{position:sticky;bottom:-34px;background:var(--ink);padding:12px 0 34px;border-top:2px solid var(--dim);z-index:6}
 .list{list-style:none;margin:6px 0 0;padding:0}
 .list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--dim)}
-.list .t{flex:1;min-width:0}.list .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list .t small{color:var(--sub);font-size:11px}
+.list .t{flex:1;min-width:0}.list .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list .t small{color:var(--sub);font-size:12px}
 .list .lab{font-family:var(--kpx);font-size:12px;color:var(--neon);white-space:nowrap}
 .how{list-style:none;margin:6px 0 0;padding:0;font-size:13px;color:var(--sub)}
 .how li{padding:5px 0}.how b{color:var(--neon);font-family:var(--px);font-size:10px;margin-right:8px}
@@ -136,7 +136,7 @@ body:not([data-state=home]) .table{border-style:solid}
 .tag.fill{background:var(--neon);color:var(--ink)}.tag.off{border-color:var(--dim);color:var(--sub)}
 .levels,.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .levels{margin-top:14px}.levels div{height:14px;border:2px solid var(--dim)}.levels div.on{background:var(--dim)}.levels div.cur{background:var(--neon);border-color:var(--neon)}
-.lv{font-size:11px;color:var(--sub);margin-top:6px}.lv .cur{color:var(--neon);font-weight:700}
+.lv{font-size:12px;color:var(--sub);margin-top:6px}.lv .cur{color:var(--neon);font-weight:700}
 .sum{font-family:var(--kpx);font-size:12px;color:var(--sub);margin-top:14px}.sum b{color:var(--neon)}
 .ev{border-bottom:1px solid var(--dim)}
 .ev summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;cursor:pointer;font-weight:500}
@@ -145,7 +145,7 @@ body:not([data-state=home]) .table{border-style:solid}
 .ev p{margin:0;padding:0 0 12px;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
 .err{display:flex;gap:10px;font-size:13px;padding:5px 0}.err i{width:8px;height:8px;background:var(--neon);margin-top:6px;flex:none}
 .help{font-size:12px!important;border-left:2px solid var(--dim);padding:0 0 0 8px!important;margin:0 0 12px!important}
-#ob{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+#ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
 .obody{padding:24px 20px 20px;text-align:center}
@@ -155,9 +155,13 @@ body:not([data-state=home]) .table{border-style:solid}
 .odots{display:flex;gap:6px;justify-content:center;margin:18px 0}
 .odots i{width:8px;height:8px;border:2px solid var(--dim)}
 .odots i.on{background:var(--neon);border-color:var(--neon)}
-.oskip{display:block;margin:12px auto 0;font-family:var(--kr);font-size:13px;color:var(--sub);text-decoration:underline;background:none;border:0;min-height:32px;cursor:pointer}
-.helpb{font-family:var(--px);font-size:11px;color:var(--neon);background:var(--ink);border:2px solid var(--neon);width:28px;height:28px;margin-left:10px;cursor:pointer;vertical-align:middle}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.oskip{display:block;margin:4px auto -8px;font-family:var(--kr);font-size:13px;color:var(--sub);text-decoration:underline;background:none;border:0;min-height:44px;padding:0 16px;cursor:pointer}
+.helpb{background:none;border:0;padding:0;width:44px;height:44px;margin:-8px -8px -8px 2px;cursor:pointer;vertical-align:middle}
+.helpb span{display:inline-block;width:28px;height:28px;line-height:24px;border:2px solid var(--neon);background:var(--ink);color:var(--neon);font-family:var(--px);font-size:11px;text-align:center}
+[data-view=app] .v-web,[data-view=web] .v-app{display:none}
+body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),body:not([data-state=home]):not([data-state=scan]) .pins span:not(.ok):not(.on){display:none}
+.linkb{min-height:44px;padding:0 4px;margin:-6px -4px -14px;text-decoration:underline}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{width:min(360px,100%);text-align:center}.mbox img{width:100%;border:2px solid var(--neon);display:block}
 .shake{animation:shake .3s steps(3)}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .pop{animation:pop .25s steps(3) both}@keyframes pop{from{transform:scale(.92);opacity:0}}
@@ -168,12 +172,12 @@ body:not([data-state=home]) .table{border-style:solid}
 
 <div class="wrap"><div class="device" id="device">
  <div class="statusbar"><span>9:41</span><b><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i></b></div>
- <div class="head"><h1>RAYON</h1><small>X-RAY LAB · LOCAL ONLY<button class="helpb" onclick="openOb()" aria-label="안내 다시 보기">?</button></small></div>
+ <div class="head"><h1>RAYON</h1><small>X-RAY LAB · LOCAL ONLY<button class="helpb" onclick="openOb()" aria-label="안내 다시 보기"><span>?</span></button></small></div>
  <div class="scroll" id="scroll">
   <div class="left">
    <div>
     <div class="table" id="table"><i class="rt"></i><i class="rl"></i><i class="cross"></i><i class="idle"></i><div class="readout" id="readout">TABLE 01 · READY</div><div class="pins" id="pins"></div><div class="stamp" id="stamp" hidden></div>
-     <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span>이미지·영상을 고르거나, 끌어다 놓거나, 붙여넣으세요</span></label>
+     <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span class="v-app">눌러서 이미지·영상을 고르세요</span><span class="v-web">이미지·영상을 고르거나, 끌어다 놓거나, 붙여넣으세요</span></label>
      <div class="shot" id="shot" hidden><span id="noprev">NO PREVIEW</span><img id="imgA" alt="검사 중인 이미지" hidden><img id="imgB" alt="" hidden><video id="vid" muted playsinline loop hidden></video><i id="scanline"></i></div>
      <button class="xbtn s-done" id="xbtn" onclick="toggleX()" hidden>X-RAY</button>
     </div>
@@ -191,12 +195,12 @@ body:not([data-state=home]) .table{border-style:solid}
     <div class="linkrow"><input id="link" placeholder="SNS 링크 붙여넣기" aria-label="SNS 링크"><button onclick="startLink()">예시 보기</button></div>
     <div class="chips"><span class="sub">샘플</span><button onclick="sample('gpt')">ChatGPT 형식</button><button onclick="sample('gem')">Gemini 형식</button><button onclick="sample('sd')">SD 형식</button><button onclick="sample('shot')">스크린샷</button></div>
    </div>
-   <div class="s-home"><div class="label">RECENT</div><div style="text-align:right;margin-top:6px"><button class="sub" style="text-decoration:underline" onclick="clearHistory()">내 기록 지우기</button></div>
+   <div class="s-home"><div class="label">RECENT</div><div style="text-align:right"><button class="sub linkb" onclick="clearHistory()">내 기록 지우기</button></div>
     <ul class="list" id="recent">
      <li data-ex="1"><div class="t"><b>초원 풍경 영상</b><small>예시 · Instagram</small></div><span class="lab">부분 생성</span></li>
      <li data-ex="1"><div class="t"><b>꽃 이미지</b><small>예시 · 스크린샷</small></div><span class="lab" style="color:var(--sub)">판단 어려움</span></li>
     </ul></div>
-   <details class="s-home sub"><summary style="cursor:pointer;color:var(--neon)">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
+   <details class="s-home sub"><summary style="cursor:pointer;color:var(--neon);min-height:44px">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
 
    <!-- SCAN -->
    <div class="say s-scan"><canvas id="rayScan" width="120" height="100"></canvas><div class="bubble"><b id="scanMsg" aria-live="polite">투시하는 중...</b><span id="scanLog">FILE</span></div></div>
