@@ -56,7 +56,7 @@ button:focus-visible,label:focus-visible,summary:focus-visible,input:focus-visib
 [data-view=app] .table{height:270px}
 [data-view=app][data-state=result] .table,[data-view=app][data-state=unsure] .table{height:210px}
 [data-view=web] .table{height:560px}
-body:not([data-state=home]):not([data-state=label]):not([data-state=guide]) .table{border-style:solid}
+body[data-state=scan] .table,body[data-state=result] .table,body[data-state=unsure] .table{border-style:solid}
 .table::before,.table::after{content:"";position:absolute;width:18px;height:18px;border:4px solid var(--neon);z-index:3;pointer-events:none}
 .table::before{left:8px;top:8px;border-right:0;border-bottom:0}.table::after{right:8px;bottom:8px;border-left:0;border-top:0}
 .drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center;padding:16px}
@@ -85,7 +85,7 @@ body:not([data-state=home]):not([data-state=label]):not([data-state=guide]) .tab
 .pins span.ok{border-color:var(--neon);background:var(--neon);color:var(--ink)}
 .stamp{position:absolute;right:28px;bottom:34px;z-index:4;transform:rotate(-8deg);border:4px solid var(--neon);outline:2px solid var(--ink);background:var(--ink);color:var(--neon);font-family:var(--kpx);font-weight:700;font-size:16px;padding:3px 12px;animation:stamp .25s steps(3) both}
 @keyframes stamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}}
-[data-state=home] .pins,[data-state=home] .stamp,[data-state=scan] .stamp,body:not([data-state=home]) .cross,body:not([data-state=home]) .idle{display:none}
+[data-state=home] .pins,[data-state=table] .pins,[data-state=home] .stamp,[data-state=table] .stamp,[data-state=scan] .stamp,body[data-state=scan] .cross,body[data-state=result] .cross,body[data-state=unsure] .cross,body[data-state=scan] .idle,body[data-state=result] .idle,body[data-state=unsure] .idle{display:none}
 [data-view=app] .stamp{display:none}
 .pins span.on{border-color:var(--neon);color:var(--neon)}
 .fname{font-family:var(--kr);font-size:12px;color:var(--sub);letter-spacing:1px;margin-top:8px;overflow-wrap:anywhere}
@@ -201,16 +201,45 @@ body:not([data-state=home]):not([data-state=label]):not([data-state=guide]) .tab
 [data-view=app][data-state=home] .cue{display:block}
 .linkrow button{min-width:64px}
 .golink{display:inline-block;margin:0 0 12px;font-size:12px}
-.choices{flex-direction:column;gap:8px}
+.choices{flex-direction:column;gap:10px}
 [data-view=app] .choices{order:-1}
-.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:2px solid var(--neon);background:var(--ink);text-align:left;position:relative;transition:transform .08s steps(2)}
-.choice i{font-family:var(--px);font-style:normal;font-size:11px;color:var(--ink);background:var(--neon);padding:3px 5px;flex:none}
-.choice span{display:block;font-size:12px;color:var(--sub);line-height:1.5;padding-right:16px}
-.choice b{display:block;font-family:var(--kpx);font-size:16px;color:var(--text)}
-.choice::after{content:"";position:absolute;right:14px;top:50%;margin-top:-6px;width:8px;height:12px;background:var(--neon);clip-path:polygon(0 0,100% 50%,0 100%)}
+.choice{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 30px 12px 14px;border:2px solid var(--neon);background:var(--ink);text-align:left;position:relative;transition:transform .08s steps(2);animation:in .25s steps(4) both}
+.choice:nth-child(2){animation-delay:.07s}.choice:nth-child(3){animation-delay:.14s}
+.choice .tx{display:block;min-width:0}
+.choice .tx i{display:inline-block;font-family:var(--px);font-style:normal;font-size:10px;color:var(--neon);letter-spacing:1px;margin-bottom:2px}
+.choice b{display:block;font-family:var(--kpx);font-size:17px;color:var(--text);line-height:1.3}
+.choice small{display:block;font-size:12px;color:var(--sub);line-height:1.5;margin-top:2px}
+.choice::after{content:"";position:absolute;right:12px;top:50%;margin-top:-6px;width:8px;height:12px;background:var(--neon);clip-path:polygon(0 0,100% 50%,0 100%)}
 .choice:active{transform:translate(2px,2px)}
-@media (hover:hover){.choice:hover{background:var(--neon)}.choice:hover b,.choice:hover span{color:var(--ink)}.choice:hover i{background:var(--ink);color:var(--neon)}.choice:hover::after{background:var(--ink)}}
-[data-view=web] .choice{min-height:68px}[data-view=web] .choice b{font-size:18px}[data-view=web] .choice span{font-size:13px}
+/* mini post icons: what the situation looks like */
+.ico{position:relative;flex:none;width:56px;height:56px;border:2px solid var(--neon);background:repeating-linear-gradient(45deg,#0a120a 0 6px,#102010 6px 12px);overflow:hidden}
+.ico em{position:absolute;left:0;bottom:0;font-family:var(--px);font-style:normal;font-weight:700;font-size:10px;line-height:1;padding:3px 5px;background:var(--neon);color:var(--ink)}
+.ico.i1 em{animation:flash 1.2s steps(1) infinite}
+@keyframes flash{50%{background:var(--text)}}
+.ico.i2 em{background:var(--ink);color:var(--neon);outline:2px dashed var(--neon);outline-offset:-2px;left:50%;bottom:50%;transform:translate(-50%,50%);font-size:16px;padding:6px 8px;animation:bob 1s steps(2) infinite}
+.ico u{position:absolute;right:0;top:0;font-family:var(--px);font-size:8px;text-decoration:none;line-height:1;padding:3px 4px;background:var(--ink);color:var(--neon);border-left:2px solid var(--neon);border-bottom:2px solid var(--neon)}
+.ico.i3::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--neon);box-shadow:0 0 8px 2px rgba(57,255,20,.7);animation:sweep 1.6s linear infinite}
+@media (hover:hover){.choice:hover{background:var(--neon)}.choice:hover b,.choice:hover small,.choice:hover .tx i{color:var(--ink)}.choice:hover::after{background:var(--ink)}.choice:hover .ico{border-color:var(--ink)}}
+.choice.go{background:var(--neon)}.choice.go b,.choice.go small,.choice.go .tx i{color:var(--ink)}.choice.go::after{background:var(--ink)}.choice.go .ico{border-color:var(--ink)}
+[data-view=web] .choice b{font-size:18px}[data-view=web] .choice small{font-size:13px}
+/* app home: only the three situations */
+[data-view=app][data-state=home] .left,[data-view=app][data-state=home] #homeTop,[data-view=app][data-state=home] .hist,[data-view=app][data-state=home] details.s-home{display:none}
+[data-view=app][data-state=home] .choices{flex:1;min-height:0}
+[data-view=app][data-state=home] .choice{flex:1;min-height:92px;gap:16px;padding-left:16px}
+[data-view=app][data-state=home] .ico{width:64px;height:64px}
+[data-view=app][data-state=home] .choice b{font-size:18px;word-break:keep-all}
+[data-view=app][data-state=home] .choice small{font-size:13px}
+[data-view=app][data-state=home] .scroll{overflow:hidden}
+/* 03: exam table step (app) */
+.s-table{display:none}
+[data-state=table] .s-table,[data-state=table] .s-home{display:block}
+[data-state=table] .say.s-table,[data-state=table] .drop.s-home{display:flex}
+[data-state=table] .greet,[data-state=table] .choices{display:none!important}
+[data-view=app] .s-table{order:-1}
+.guide li{cursor:pointer}
+.guide li.done{color:var(--dim)}.guide li.done b{color:var(--sub);text-decoration:line-through}
+.guide li.done::before{content:"OK";background:var(--ink);color:var(--neon);outline:2px solid var(--neon);outline-offset:-2px}
+.guide li:focus-visible{outline:2px dashed var(--neon);outline-offset:2px}
 .back{font-family:var(--kpx);font-size:12px;color:var(--neon);min-height:44px;padding:0 8px 0 0;display:inline-flex;align-items:center;gap:8px}
 .back::before{content:"";width:8px;height:12px;background:var(--neon);clip-path:polygon(100% 0,0 50%,100% 100%)}
 [data-view=app][data-state=label] .left,[data-view=app][data-state=guide] .left{display:none}
@@ -277,18 +306,18 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    <!-- HOME -->
    <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>어떤 상황이야?</b>골라주면 거기서부터 같이 볼게.</div></div>
    <div class="s-home choices" id="choices">
-    <button class="choice" onclick="openLabel()"><i>01</i><span><b>라벨이 붙어 있어</b>이 AI 라벨이 무슨 뜻인지 알려줘</span></button>
-    <button class="choice" onclick="openGuide()"><i>02</i><span><b>라벨은 없는데 의심돼</b>확인할 방법이 있는지 알려줘</span></button>
-    <button class="choice" onclick="pickFile()"><i>03</i><span><b>내 게시물에 라벨이 붙었어</b>원본 파일에서 이유를 찾아줘</span></button>
+    <button class="choice" data-c="1" onclick="choose(1)"><span class="ico i1"><em>AI</em></span><span class="tx"><i>01</i><b>라벨이 붙어 있어</b><small>이 AI 라벨이 무슨 뜻인지 알려줘</small></span></button>
+    <button class="choice" data-c="2" onclick="choose(2)"><span class="ico i2"><em>?</em></span><span class="tx"><i>02</i><b>라벨은 없는데 의심돼</b><small>확인할 방법이 있는지 알려줘</small></span></button>
+    <button class="choice" data-c="3" onclick="choose(3)"><span class="ico i3"><em>AI</em><u>MY</u></span><span class="tx"><i>03</i><b>내 게시물에 라벨이 붙었어</b><small>원본 파일에서 이유를 찾아줘</small></span></button>
    </div>
-   <button class="cue s-home v-app" id="cue" onclick="document.getElementById('homeTop').scrollIntoView({behavior:'smooth',block:'start'})">예시 · 최근 기록 <i></i></button>
+   <div class="s-table"><button class="back" onclick="setState('home')">처음으로</button></div>
+   <div class="say s-table"><canvas id="rayTab" width="90" height="75"></canvas><div class="bubble"><b>원본 파일을 올려줘</b>어떤 기록 때문에 라벨이 붙는지 찾아볼게.</div></div>
    <div class="s-home" id="homeTop">
     <div class="label" style="margin-bottom:4px">EXAMPLE</div>
     <div class="chips"><button onclick="sample('gpt')">AI로 만든 이미지</button><button onclick="sample('part')">일부만 AI 편집</button><button onclick="sample('shot')">기록 없는 캡처</button></div>
    </div>
-   <div class="s-home"><div class="label">RECENT</div><div style="text-align:right"><button class="sub linkb" onclick="clearHistory()">내 기록 지우기</button></div>
-    <ul class="list" id="recent">
-    </ul></div>
+   <div class="s-home hist"><div class="label">RECENT</div><div style="text-align:right"><button class="sub linkb" onclick="clearHistory()">내 기록 지우기</button></div>
+    <ul class="list" id="recent"></ul></div>
    <details class="s-home sub v-web"><summary style="cursor:pointer;color:var(--neon);min-height:44px">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
 
    <!-- LABEL DECODER -->
@@ -298,12 +327,12 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    <div class="win s-label" id="labWin"><div class="bar"><span id="labBar">LABEL.TXT</span><i class="x"></i></div><div class="body" id="labBody"></div></div>
    <!-- NO-LABEL GUIDE -->
    <div class="s-guide"><button class="back" onclick="setState('home')">처음으로</button></div>
-   <div class="say s-guide"><canvas id="rayGuide" width="90" height="75"></canvas><div class="bubble"><b>라벨이 없다고 AI가 아닌 건 아니야</b>확인할 수 있는 것부터 순서대로 보자.</div></div>
+   <div class="say s-guide"><canvas id="rayGuide" width="90" height="75"></canvas><div class="bubble"><b>라벨이 없다고 AI가 아닌 건 아니야</b><span id="guideSay">확인한 건 눌러서 체크해 봐.</span></div></div>
    <ol class="s-guide guide" id="guideList">
     <li><b>설명란과 메뉴를 다시 보기</b>라벨이 화면에 바로 안 보이고 설명란이나 메뉴 안에 있는 경우가 있어요. YouTube는 비현실적이거나 일부만 바꾼 콘텐츠의 라벨을 설명란에 둬요.</li>
     <li><b>올린 사람이 쓴 글 보기</b>제목, 해시태그, 프로필에 AI로 만들었다고 직접 적어 둔 경우가 많아요.</li>
-    <li><b>원본 파일이 있다면 검사대에 올리기</b>파일 안에 남은 기록을 읽어줘요. 캡처나 SNS에서 저장한 파일은 기록이 지워져서 읽을 수 없어요.<br><button class="tag" onclick="pickFile()">검사대에 올리기</button></li>
-    <li><b>숨은 워터마크 확인하기</b>Google, OpenAI 등의 AI 이미지·영상에는 픽셀에 숨은 표시가 들어가요. 안 나와도 사람이 만들었다는 뜻은 아니에요.<br><a class="tag" href="https://synthid.com" target="_blank" rel="noopener">SynthID Detector 열기</a></li>
+    <li><b>원본 파일이 있다면 검사대에 올리기</b>파일 안에 남은 기록을 읽어줘요. 캡처나 SNS에서 저장한 파일은 기록이 지워져서 읽을 수 없어요.<br><button class="tag" onclick="event.stopPropagation();pickFile()">검사대에 올리기</button></li>
+    <li><b>숨은 워터마크 확인하기</b>Google, OpenAI 등의 AI 이미지·영상에는 픽셀에 숨은 표시가 들어가요. 안 나와도 사람이 만들었다는 뜻은 아니에요.<br><a class="tag" href="https://synthid.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">SynthID Detector 열기</a></li>
     <li><b>그래도 모르면, 모르는 채로 두기</b>확인되지 않은 것을 AI라고도, 진짜라고도 단정하지 않는 게 가장 정확해요. 공유하기 전에 출처를 한 번 더 보는 것으로 충분해요.</li>
    </ol>
 
@@ -337,7 +366,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    <div class="s-done"><div class="label">EVIDENCE</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><div class="sum" id="sum" style="margin:0"></div><button class="tag" onclick="makeCard()">결과 카드</button></div><div id="evList"></div>
     <div class="sub" style="margin:12px 0;font-size:11px">※ AI를 썼는지와 내용이 사실인지는 다른 문제예요. 파일의 기록은 지우거나 바꿀 수 있어요.</div>
     </div>
-   <div class="actions s-done"><button class="btn" onclick="setState('home')">다른 파일 검사하기</button><button class="btn sec" id="copyBtn" onclick="copyResult()">결과 복사</button></div>
+   <div class="actions s-done"><button class="btn" onclick="again()">다른 파일 검사하기</button><button class="btn sec" id="copyBtn" onclick="copyResult()">결과 복사</button></div>
   </div>
  </div>
 </div></div>
@@ -377,9 +406,9 @@ setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');ret
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
-function fitHome(){const t=$('table'),b=document.body.dataset;t.style.height='';if(b.view!=='app'||b.state!=='home')return;const sc=$('scroll'),free=sc.getBoundingClientRect().bottom-$('cue').getBoundingClientRect().bottom-4;if(sc.scrollTop<2)t.style.height=Math.max(170,t.offsetHeight+free)+'px';}
+function fitHome(){$('table').style.height='';}
 addEventListener('resize',fitHome);
-function setView(v){document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
+function setView(v){if(v==='web'&&document.body.dataset.state==='table')document.body.dataset.state='home';document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
 let wipeT=0;$('wipe').addEventListener('animationend',()=>$('wipe').classList.remove('go'));
 const LAB={
  'YouTube':{names:['AI','AI로 제작','변경되었거나 합성된 콘텐츠'],
@@ -422,12 +451,19 @@ function showPlat(k){const P=LAB[k],B=$('labBody');[...$('platTabs').children].f
  const w=$('labWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
 function openLabel(){if(!$('platTabs').children.length)Object.keys(LAB).forEach(k=>{const b=el('button','',LAB[k].title||k);b.dataset.k=k;b.setAttribute('role','tab');b.onclick=()=>showPlat(k);$('platTabs').append(b);});setState('label');drawRay($('rayLab'),'Idle',3);showPlat('YouTube');}
 function openGuide(){setState('guide');drawRay($('rayGuide'),'Unsure',3);}
-function pickFile(){if(document.body.dataset.state!=='home')setState('home');hiMsg('원본 파일을 올려줘','어떤 기록 때문에 라벨이 붙는지 찾아볼게.');$('file').click();}
+const isApp=()=>document.body.dataset.view==='app';
+function pickFile(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);return;}if(document.body.dataset.state!=='home')setState('home');hiMsg('원본 파일을 올려줘','어떤 기록 때문에 라벨이 붙는지 찾아볼게.');$('file').click();}
+function again(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);}else setState('home');}
+const PICK={1:['라벨 읽어줄게','플랫폼마다 무슨 뜻인지 풀어줄게.','Wow'],2:['같이 확인해보자','확인할 수 있는 것부터 순서대로.','Unsure'],3:['속을 비춰볼게','원본 파일에 남은 기록을 읽어줄게.','Scan']};
+function pickHi(n){hi='pick';const b=$('hiSay'),P=PICK[n];b.textContent='';b.append(el('b','',P[0]),P[1]);drawRay($('rayHi'),P[2],4,.6);}
+function choose(n){const go=()=>{[...$('choices').children].forEach(c=>c.classList.remove('go'));hi='x';setHi('idle');(n===1?openLabel:n===2?openGuide:pickFile)();};
+ if(matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return;}pickHi(n);$('choices').children[n-1].classList.add('go');setTimeout(go,260);}
+document.addEventListener('DOMContentLoaded',()=>{});
 function relText(res){const v=res.verdict,T=$('relT'),D=$('relD');
  if(v==='ai'){T.textContent='이 기록 때문에 AI 라벨이 붙을 수 있어요';D.textContent='SNS는 파일 안의 AI 표시와 제작 기록을 읽어 라벨을 붙여요. 이 파일에는 "AI로 생성"이라는 기록이 남아 있어요.';}
  else if(v==='partial'){T.textContent='일부 편집인데도 AI 라벨이 붙을 수 있어요';D.textContent='이 파일에는 "일부에 AI를 썼다"는 기록이 있어요. 플랫폼 라벨은 전체 생성과 일부 편집을 구분하지 않는 경우가 많아서, 같은 라벨이 붙을 수 있어요. 사실과 다르게 보인다면 이의를 제기할 때 이 결과 카드를 근거로 쓸 수 있어요.';}
  else{T.textContent='이 파일에는 AI 기록이 없어요';D.textContent=(res.ev.some(e=>e.tag==='캡처 추정')?'화면 캡처라서 원래 기록이 남아 있지 않아요. ':'')+'그런데도 라벨이 붙었다면 플랫폼의 자동 판단일 수 있어요. 재검토나 이의 신청을 할 때 원본 파일과 이 결과 카드를 근거로 쓸 수 있어요.';}}
-const IDLE=['home','label','guide'];
+const IDLE=['home','label','guide','table'];
 function setState(s){if(document.body.dataset.state!==s&&!(document.body.dataset.state==='scan'&&s!=='home')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');clearTimeout(wipeT);wipeT=setTimeout(()=>w.classList.remove('go'),420);}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=IDLE.includes(s);$('xbtn').hidden=!(cur&&cur.url)||cur.video||IDLE.includes(s)||s==='scan';$('split').classList.toggle('has',!$('xbtn').hidden);if(IDLE.includes(s)){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}fitHome();}
 if(window.innerWidth>=1000)setView('web');
 
@@ -520,7 +556,7 @@ tb.addEventListener('mousemove',e=>{if(document.body.dataset.state!=='home'||!ma
 tb.addEventListener('mouseleave',()=>{tb.style.removeProperty('--mx');tb.style.removeProperty('--my');tb.classList.remove('aim');if(document.body.dataset.state==='home')$('readout').textContent='TABLE 01 · READY';});
 addEventListener('paste',e=>{if(!IDLE.includes(document.body.dataset.state))return;const f=e.clipboardData&&[...e.clipboardData.files][0];if(f){e.preventDefault();handleFile(f);return;}});
 tb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f);});
-addEventListener('keydown',e=>{if(!$('ob').hidden){if(e.key==='ArrowRight')obStep(1);else if(e.key==='ArrowLeft')obStep(-1);else if(e.key==='Escape')closeOb();return;}if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.state==='scan')cancelScan();else if(['label','guide'].includes(document.body.dataset.state))setState('home');});
+addEventListener('keydown',e=>{if(!$('ob').hidden){if(e.key==='ArrowRight')obStep(1);else if(e.key==='ArrowLeft')obStep(-1);else if(e.key==='Escape')closeOb();return;}if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.state==='scan')cancelScan();else if(['label','guide','table'].includes(document.body.dataset.state))setState('home');});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true;});
 function hiMsg(t,d){hi='msg';const b=$('hiSay');b.textContent='';b.append(el('b','',t),d);drawRay($('rayHi'),'Unsure',4);tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake');setTimeout(()=>{if(hi==='msg')setHi('idle');},4500);}
 async function handleFile(file,more){if(document.body.dataset.state==='scan')return;
@@ -603,6 +639,9 @@ function sample(kind){const c=document.createElement('canvas');c.width=kind==='s
 try{if(!localStorage.getItem('rayon-onboarded'))openOb();}catch(e){}
 fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 $('imgA').addEventListener('error',()=>{if(cur&&cur.link){cur.url='';$('imgA').hidden=$('imgB').hidden=true;$('noprev').hidden=false;$('noprev').textContent='NO PREVIEW';$('split').classList.remove('has');$('xbtn').hidden=true;}});
+[...$('choices').children].forEach(c=>{const n=+c.dataset.c;c.addEventListener('mouseenter',()=>pickHi(n));c.addEventListener('focus',()=>pickHi(n));const off=()=>{if(hi==='pick'){hi='x';setHi('idle');}};c.addEventListener('mouseleave',off);c.addEventListener('blur',off);});
+(()=>{const L=$('guideList'),items=[...L.children],upd=()=>{const n=items.filter(l=>l.classList.contains('done')).length;$('guideSay').textContent=n===0?'확인한 건 눌러서 체크해 봐.':n<items.length?n+'/'+items.length+' 확인했어. 계속 가보자.':'다 확인했네. 그래도 모르겠다면, 모르는 게 맞는 답이야.';drawRay($('rayGuide'),n===items.length?'Done':'Unsure',3);};
+ items.forEach(li=>{li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');const t=()=>{const d=li.classList.toggle('done');li.setAttribute('aria-checked',d);upd();};li.addEventListener('click',t);li.addEventListener('keydown',e=>{if(e.target===li&&(e.key===' '||e.key==='Enter')){e.preventDefault();t();}});});})();
 </script>
 </body>
 </html>
