@@ -407,6 +407,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
 @media (min-width:900px){.tl{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:28px;border-left:0;padding-left:0}.tl li{border-left:2px solid var(--dim);padding:0 0 12px 24px}.tl li::before{left:-8px}}
 @media (max-width:600px){.wgrid{grid-template-columns:1fr}.whead{padding:18px 18px 0}.wtabs,.wbody{padding-left:18px;padding-right:18px}#why{padding:0}.wbox{max-height:100%;height:100%;box-shadow:none}.wrow{grid-template-columns:1fr;gap:2px}.wrow i{text-align:left}}
 @media (prefers-reduced-motion:reduce){.tl li{animation:none}}
+.nofile .btn{margin-top:4px}.nf{list-style:none;margin:4px 0 0;padding:0;counter-reset:nf}.nf li{position:relative;padding:8px 0 8px 30px;border-top:1px solid var(--dim);font-size:13px;line-height:1.55;color:var(--sub);counter-increment:nf}.nf li::before{content:counter(nf,decimal-leading-zero);position:absolute;left:0;top:9px;font-family:var(--px);font-size:10px;color:var(--neon)}.nf li b{display:block;font-family:var(--kpx);font-weight:400;font-size:14px;color:var(--text)}.nfl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nfl a{border:2px solid var(--dim);color:var(--neon);font-size:12px;padding:6px 10px;text-decoration:none}.nfl a:hover{border-color:var(--neon)}.nfn{font-size:12px;color:var(--sub);border-left:4px solid var(--dim);padding:6px 10px;margin:6px 0 4px}.helpb.nudge span{animation:flash 1s steps(1) 8}[data-view=web][data-state=table] .scroll{align-items:stretch}[data-view=web][data-state=table] .left>div{display:flex;flex-direction:column;height:100%}[data-view=web][data-state=table] .table{flex:1;height:auto;min-height:480px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{width:min(360px,100%);text-align:center}.mbox img{width:100%;border:2px solid var(--neon);display:block}
 .shake{animation:shake .3s steps(3)}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -446,7 +447,8 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
     <button class="choice" data-c="3" onclick="choose(3)"><span class="ico i3"><em>AI</em><u>MY</u></span><span class="tx"><i>03</i><b>내 게시물에 라벨이 붙었어</b><small>원본 파일의 제작 기록을 확인해줘</small></span></button>
    </div>
    <div class="s-table"><button class="back" onclick="setState('home')">처음으로</button></div>
-   <div class="say s-table"><canvas id="rayTab" width="90" height="75"></canvas><div class="bubble"><b>원본 파일을 올려줘</b>어떤 기록 때문에 라벨이 붙는지 찾아볼게.</div></div>
+   <div class="say s-table"><canvas id="rayTab" width="90" height="75"></canvas><div class="bubble"><b>원본 파일을 올려줘</b>파일에 남은 제작 기록을 읽어 줄게.</div></div>
+   <div class="s-table nofile"><button class="btn" onclick="$('file').click()">원본 파일 고르기</button><details class="more"><summary>원본 파일이 없다면<small>찾는 방법 · 공식 확인 · 이의신청</small><i class="chev"></i></summary><ol class="nf"><li><b>처음 저장한 곳에서 찾기</b>휴대폰 사진첩, 클라우드, 작업 폴더의 처음 파일. SNS에서 다시 받은 파일은 기록이 지워져 있어요.</li><li><b>편집 앱의 원본 · 프로젝트 파일</b>포토샵, 캔바 등에서 내보내기 전 파일을 확인해요.</li><li><b>플랫폼 공식 안내 · 이의신청</b><span class="nfl"><a href="https://about.fb.com/ko/news/2024/04/our-approach-to-labeling-ai-generated-content-and-manipulated-media/" target="_blank" rel="noopener">Instagram · Facebook</a><a href="https://help.pinterest.com/en/article/gen-ai-labels" target="_blank" rel="noopener">Pinterest</a><a href="https://support.tiktok.com/ko/using-tiktok/creating-videos/ai-generated-content" target="_blank" rel="noopener">TikTok</a><a href="https://support.google.com/youtube/answer/14328491" target="_blank" rel="noopener">YouTube</a></span></li></ol><p class="nfn">파일이 없으면 기록은 확인할 수 없어요. 그렇다고 AI를 썼다는 뜻은 아니에요.</p></details></div>
    <div class="s-home" id="homeTop">
     <div class="label" style="margin-bottom:4px">EXAMPLE</div>
     <div class="chips"><button onclick="sample('gpt')">AI로 만든 이미지</button><button onclick="sample('part')">일부만 AI 편집</button><button onclick="sample('shot')">기록 없는 캡처</button></div>
@@ -638,11 +640,12 @@ function showPlat(k){const P=LAB[k],B=$('labBody');[...$('platTabs').children].f
 function openLabel(){if(!$('platTabs').children.length)Object.keys(LAB).forEach(k=>{const b=el('button','',k);b.dataset.k=k;b.setAttribute('role','tab');b.onclick=()=>showPlat(k);$('platTabs').append(b);});setState('label');drawRay($('rayLab'),'Idle',3);showPlat('YouTube');}
 function openGuide(){setState('guide');drawRay($('rayGuide'),'Unsure',3);}
 const isApp=()=>document.body.dataset.view==='app';
-function pickFile(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);return;}if(document.body.dataset.state!=='home')setState('home');hiMsg('원본 파일을 올려줘','어떤 기록 때문에 라벨이 붙는지 찾아볼게.');$('file').click();}
+function pickFile(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);return;}if(document.body.dataset.state!=='home')setState('home');hiMsg('원본 파일을 올려줘','파일에 남은 제작 기록을 읽어 줄게.');$('file').click();}
+function openTable(){setState('table');drawRay($('rayTab'),'Scan',3,.6);}
 function again(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);}else setState('home');}
 const PICK={1:['라벨 읽어줄게','무슨 뜻인지 풀어줄게.','Wow'],2:['같이 확인해보자','확인할 수 있는 것부터 차례로.','Unsure'],3:['속을 비춰볼게','파일에 남은 기록을 읽어줄게.','Scan']};
 function pickHi(n){hi='pick';const b=$('hiSay'),P=PICK[n];b.textContent='';b.append(el('b','',P[0]),P[1]);drawRay($('rayHi'),P[2],4,.6);}
-function choose(n){const go=()=>{$('choices').querySelectorAll('.choice').forEach(c=>c.classList.remove('go'));hi='x';setHi('idle');(n===1?openLabel:n===2?openGuide:pickFile)();};
+function choose(n){const go=()=>{$('choices').querySelectorAll('.choice').forEach(c=>c.classList.remove('go'));hi='x';setHi('idle');(n===1?openLabel:n===2?openGuide:openTable)();};
  if(matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return;}pickHi(n);$('choices').querySelector('.choice[data-c="'+n+'"]').classList.add('go');setTimeout(go,260);}
 document.addEventListener('DOMContentLoaded',()=>{});
 function relText(res){const v=res.verdict,T=$('relT'),D=$('relD');
@@ -783,7 +786,7 @@ function openWhy(k){whyFrom=document.activeElement;whyTab(k||'t');$('why').hidde
 function closeWhy(){$('why').hidden=true;if(whyFrom&&whyFrom.focus)whyFrom.focus();}
 $('why').addEventListener('click',e=>{if(e.target.id==='why')closeWhy();});
 function openOb(){obI=0;obDraw();$('ob').hidden=false;$('obNext').focus();}
-function closeOb(){$('ob').hidden=true;try{localStorage.setItem('rayon-onboarded','1');}catch(e){}}
+function closeOb(){$('ob').hidden=true;document.querySelectorAll('.helpb.nudge').forEach(b=>b.classList.remove('nudge'));try{localStorage.setItem('rayon-onboarded','1');}catch(e){}}
 function obStep(d){if(obI+d>OB.length-1){closeOb();return;}obI=Math.max(0,obI+d);obDraw();}
 function clearHistory(){saved=[];try{localStorage.removeItem('rayon-history');}catch(e){}[...$('recent').children].forEach(li=>{if(!li.dataset.ex)li.remove();});}
 function xrayHalf(x,X,Y,W,H){const d=x.getImageData(X,Y,W,H),p=d.data;for(let i=0;i<p.length;i+=4){let g=255-(p[i]*.299+p[i+1]*.587+p[i+2]*.114);g=Math.max(0,Math.min(255,(g-128)*1.35+128));p[i]=g*.22;p[i+1]=g;p[i+2]=g*.08;}x.putImageData(d,X,Y);}
@@ -832,7 +835,7 @@ function sample(kind){const c=document.createElement('canvas');c.width=kind==='s
   if(kind==='gem'){add('caBX',enc('jumb jumd c2pa urn:c2pa:sample c2pa.actions c2pa.created digitalSourceType http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia claim_generator Google Media Processing Services'));name='Gemini_Generated_Image_sample.png';}
   handleFile(new File([bytes],name,{type:'image/png'}));},'image/png');}
 
-try{if(!localStorage.getItem('rayon-onboarded'))openOb();}catch(e){}
+try{if(!localStorage.getItem('rayon-onboarded'))document.querySelector('.helpb:not(.whyb)').classList.add('nudge');}catch(e){}
 fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 $('imgA').addEventListener('error',()=>{if(cur&&cur.link){cur.url='';$('imgA').hidden=$('imgB').hidden=true;$('noprev').hidden=false;$('noprev').textContent='NO PREVIEW';$('split').classList.remove('has');$('xbtn').hidden=true;}});
 $('choices').querySelectorAll('.choice').forEach(c=>{const n=+c.dataset.c;c.addEventListener('mouseenter',()=>pickHi(n));c.addEventListener('focus',()=>pickHi(n));const off=()=>{if(hi==='pick'){hi='x';setHi('idle');}};c.addEventListener('mouseleave',off);c.addEventListener('blur',off);});
