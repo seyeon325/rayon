@@ -179,6 +179,21 @@ body:not([data-state=home]) .table{border-style:solid}
 @keyframes pulse{50%{transform:scale(1.18)}}
 @media (max-width:480px){.statusbar{display:none}.htxt{display:none}[data-view=app] .head{height:52px;padding-top:10px}[data-view=app] .scroll{height:calc(100% - 52px)}}
 [data-view=app] .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-24px;padding-right:24px}[data-view=app] .chips::-webkit-scrollbar{display:none}[data-view=app] .chips>*{flex:none}
+/* x-ray slider */
+.split{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;z-index:4;cursor:ew-resize;touch-action:none;display:none}
+.split::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:4px;background:var(--neon);box-shadow:0 0 0 2px var(--ink)}
+.split i{position:absolute;left:4px;top:50%;margin-top:-18px;width:36px;height:36px;background:var(--neon);border:2px solid var(--ink);outline:2px solid var(--neon)}
+.split i::before,.split i::after{content:"";position:absolute;top:10px;width:8px;height:12px;background:var(--ink)}
+.split i::before{left:5px;clip-path:polygon(100% 0,0 50%,100% 100%)}.split i::after{right:5px;clip-path:polygon(0 0,100% 50%,0 100%)}
+[data-state=result] .split.has,[data-state=unsure] .split.has{display:block}
+.split:focus-visible{outline:2px dashed var(--neon);outline-offset:-4px}
+.split.hint i{animation:nudge .9s steps(6) 2}
+@keyframes nudge{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.sidel{position:absolute;bottom:10px;z-index:3;font-family:var(--px);font-size:10px;letter-spacing:1px;color:var(--neon);background:var(--ink);padding:2px 6px;display:none;right:16px}
+[data-state=result] .split.has~.sidel,[data-state=unsure] .split.has~.sidel{display:block}
+.pins span.peek{display:inline-block!important;border-color:var(--text);animation:peek .45s steps(2) 3}
+@keyframes peek{50%{background:var(--text);color:var(--ink)}}
+.ev.lit summary>span:first-child{color:var(--neon)}
 #ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
@@ -193,7 +208,7 @@ body:not([data-state=home]) .table{border-style:solid}
 .helpb{background:none;border:0;padding:0;width:44px;height:44px;margin:-8px -8px -8px 2px;cursor:pointer;vertical-align:middle}
 .helpb span{display:inline-block;width:28px;height:28px;line-height:24px;border:2px solid var(--neon);background:var(--ink);color:var(--neon);font-family:var(--px);font-size:11px;text-align:center}
 [data-view=app] .v-web,[data-view=web] .v-app{display:none}
-body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),body:not([data-state=home]):not([data-state=scan]) .pins span:not(.ok):not(.on){display:none}
+body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):not(.peek),body:not([data-state=home]):not([data-state=scan]) .pins span:not(.ok):not(.on):not(.peek){display:none}
 .linkb{min-height:44px;padding:0 4px;margin:-6px -4px -14px;text-decoration:underline}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{width:min(360px,100%);text-align:center}.mbox img{width:100%;border:2px solid var(--neon);display:block}
@@ -214,6 +229,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),
     <div class="table" id="table"><i class="rt"></i><i class="rl"></i><i class="cross"></i><i class="idle"></i><div class="readout" id="readout">TABLE 01 · READY</div><div class="pins" id="pins"></div><div class="stamp" id="stamp" hidden></div>
      <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span class="v-app">눌러서 이미지·영상을 고르세요</span><span class="v-web">이미지·영상을 고르거나, 끌어다 놓거나, 붙여넣으세요</span></label>
      <div class="shot" id="shot" hidden><span id="noprev">NO PREVIEW</span><img id="imgA" alt="검사 중인 이미지" hidden><img id="imgB" alt="" hidden><video id="vid" muted playsinline loop hidden></video><i id="scanline"></i></div>
+     <div class="split" id="split" role="slider" tabindex="0" aria-label="원본과 엑스레이 비교" aria-valuemin="0" aria-valuemax="100"><i></i></div>
      <button class="xbtn s-done" id="xbtn" onclick="toggleX()" hidden>X-RAY</button>
     </div>
     <input type="file" id="file" accept="image/*,video/*" hidden>
@@ -288,10 +304,10 @@ const MOODS={Idle:{eye:[[17,3],[18,3],[17,4],[18,4]]},Scan:{eye:[[17,3],[18,3],[
  Unsure:{eye:[[18,4]],sym:[[25,0],[26,0],[27,0],[27,1],[26,2],[26,4]]},
  Wow:{eye:[[17,3],[18,3],[19,3],[17,4],[18,4],[19,4]],sym:[[27,0],[27,1],[27,2],[27,4]]},
  Done:{eye:[[17,4],[18,3],[19,4]],sym:[[27,0],[26,1],[28,1],[27,2]]}};
-const OY=3,NEON='#39FF14',INK='#050505';
+let gaze=[0,0];const OY=3,NEON='#39FF14',INK='#050505';
 const isB=(x,y,eye)=>y>=0&&y<22&&x>=0&&x<26&&BODY[y][x]==='G'&&!eye.some(e=>e[0]===x&&e[1]===y);
 function drawRay(cv,mood,k,reveal,blink){const m=MOODS[mood],c=cv.getContext('2d');cv.width=30*k;cv.height=25*k;cv.style.width=30*k+'px';cv.style.height=25*k+'px';
- const eye=blink?[[17,4],[18,4]]:m.eye;let cut=26;if(m.xray==='full')cut=0;if(m.xray==='scan')cut=Math.round(26-26*(reveal==null?.5:reveal));
+ const eye=blink?[[17,4],[18,4]]:(mood==='Idle'&&cv.id==='rayHi'&&(gaze[0]||gaze[1]))?m.eye.map(e=>[e[0]+gaze[0],e[1]+gaze[1]]):m.eye;let cut=26;if(m.xray==='full')cut=0;if(m.xray==='scan')cut=Math.round(26-26*(reveal==null?.5:reveal));
  for(let y=0;y<22;y++)for(let x=0;x<26;x++){if(!isB(x,y,eye))continue;let col=NEON;
   if(x>=cut){const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(d=>!isB(x+d[0],y+d[1],eye));col=edge||BONES.some(b=>b[0]===x&&b[1]===y)?NEON:INK;}
   c.fillStyle=col;c.fillRect(x*k,(y+OY)*k,k,k);}
@@ -303,6 +319,7 @@ let hi='idle',lastAct=Date.now();
 function setHi(m){if(hi===m)return;hi=m;const b=$('hiSay');b.textContent='';if(m==='wow'){b.append(el('b','','오, 그거 줘봐!'),'검사대에 놓으면 바로 비춰볼게.');drawRay($('rayHi'),'Wow',4);}
  else if(m==='sleep'){b.append(el('b','','zZ...'),'심심해. 아무 이미지나 올려줘.');drawRay($('rayHi'),'Idle',4,null,true);}
  else{b.append(el('b','','뭐든 올려봐!'),'의심 가는 이미지, 내가 속까지 비춰볼게.');drawRay($('rayHi'),'Idle',4);}}
+addEventListener('mousemove',e=>{if(!matchMedia('(hover:hover)').matches||document.body.dataset.state!=='home')return;const r=$('rayHi').getBoundingClientRect();if(!r.width)return;const ex=r.left+r.width*.6,ey=r.top+r.height*.3,dx=e.clientX-ex,dy=e.clientY-ey,g=[Math.abs(dx)>70?Math.sign(dx):0,Math.abs(dy)>70?Math.sign(dy):0];if(g[0]!==gaze[0]||g[1]!==gaze[1]){gaze=g;if(hi==='idle')drawRay($('rayHi'),'Idle',4);}});
 setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');return;}drawRay($('rayHi'),'Idle',4,null,true);setTimeout(()=>hi==='idle'&&drawRay($('rayHi'),'Idle',4),130);}},3200);
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
@@ -311,7 +328,7 @@ function fitHome(){const t=$('table'),b=document.body.dataset;t.style.height='';
 addEventListener('resize',fitHome);
 function setView(v){document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
 let wipeT=0;$('wipe').addEventListener('animationend',()=>$('wipe').classList.remove('go'));
-function setState(s){if(document.body.dataset.state!==s&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');clearTimeout(wipeT);wipeT=setTimeout(()=>w.classList.remove('go'),420);}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||cur.video||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}fitHome();}
+function setState(s){if(document.body.dataset.state!==s&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');clearTimeout(wipeT);wipeT=setTimeout(()=>w.classList.remove('go'),420);}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||cur.video||s==='home'||s==='scan';$('split').classList.toggle('has',!$('xbtn').hidden);if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}fitHome();}
 if(window.innerWidth>=1000)setView('web');
 
 /* ================= real file analysis ================= */
@@ -385,8 +402,16 @@ const demoResult=()=>({name:$('link').value.trim()||'링크',src:'LINK',demo:tru
 
 /* ================= flow ================= */
 let cur=null,raf=0,xOn=false;
-function setX(q){$('imgB').style.clipPath='inset(0 0 '+(100-q*100)+'% 0)';xOn=q>=1;$('xbtn').classList.toggle('on',xOn);}
-function toggleX(){setX(xOn?0:1);}
+function setX(q){const c='inset(0 0 '+(100-q*100)+'% 0)',b=$('imgB');b.style.webkitClipPath=c;b.style.clipPath=c;xOn=q>=1;$('xbtn').classList.toggle('on',xOn);}
+let sp=.5,spRaf=0;
+function setSplit(p){sp=Math.max(0,Math.min(1,p));const c='inset(0 0 0 '+sp*100+'%)',b=$('imgB'),h=$('split');b.style.webkitClipPath=c;b.style.clipPath=c;h.style.left=sp*100+'%';h.setAttribute('aria-valuenow',Math.round((1-sp)*100));h.setAttribute('aria-valuetext','엑스레이 '+Math.round((1-sp)*100)+'%');xOn=sp<=.02;$('xbtn').classList.toggle('on',xOn);}
+function slideTo(p){cancelAnimationFrame(spRaf);if(matchMedia('(prefers-reduced-motion:reduce)').matches){setSplit(p);return;}const a=sp,t0=performance.now();(function f(now){const q=Math.min(1,(now-t0)/260);setSplit(a+(p-a)*q);if(q<1)spRaf=requestAnimationFrame(f);})(t0);}
+function toggleX(){slideTo(xOn?.5:0);}
+(()=>{const h=$('split'),t=$('table');let drag=false;const mv=e=>{const r=t.getBoundingClientRect();cancelAnimationFrame(spRaf);setSplit((e.clientX-r.left)/r.width);$('readout').textContent='X-RAY '+String(Math.round((1-sp)*100)).padStart(3,'0')+'%';};
+ h.addEventListener('pointerdown',e=>{drag=true;h.classList.remove('hint');try{h.setPointerCapture(e.pointerId);}catch(_){}mv(e);e.preventDefault();});
+ h.addEventListener('pointermove',e=>{if(drag)mv(e);});
+ const up=()=>{drag=false;};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+ h.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){setSplit(sp-.05);e.preventDefault();}else if(e.key==='ArrowRight'){setSplit(sp+.05);e.preventDefault();}});})();
 $('file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleFile(f);});
 $('dropLabel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
 const tb=$('table');['dragenter','dragover'].forEach(t=>tb.addEventListener(t,e=>{e.preventDefault();tb.classList.add('drag');}));
@@ -414,9 +439,9 @@ function runScan(res,label){cur=res;cancelAnimationFrame(raf);
   $('prog').querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on',(i+.5)/20<=q));
   line.style.top='calc('+q*100+'% - 2px)';$('imgB').style.clipPath='inset(0 0 '+(100-q*100)+'% 0)';drawRay($('rayScan'),'Scan',4,q);
   const done=marks.filter(m=>q>=m).length;$('scanMsg').textContent=msgs[done];$('readout').textContent='SCANNING';
-  while(shown<done){const [k,i]=PIN[shown++],v=res.ev[i]||res.ev[shown-1];if(v){const p=el('span',v.key?'ok':v.st!=='no'?'on':'',k+' '+(k==='생성기'&&res.gen?res.gen.split(' (')[0].split(' · ')[0]:v.tag));$('pins').appendChild(p);}}
+  while(shown<done){const [k,i]=PIN[shown++],v=res.ev[i]||res.ev[shown-1];if(v){const p=el('span',v.key?'ok':v.st!=='no'?'on':'',k+' '+(k==='생성기'&&res.gen?res.gen.split(' (')[0].split(' · ')[0]:v.tag));p.dataset.k=v.n;$('pins').appendChild(p);}}
   if(q<1){raf=requestAnimationFrame(frame);return;}
-  setTimeout(()=>{line.style.display='none';setX(0);show(res);},450);})(t0);}
+  setTimeout(()=>{line.style.display='none';show(res);if(res.url&&!res.video){setSplit(0);slideTo(.5);const h=$('split');h.classList.remove('hint');void h.offsetWidth;h.classList.add('hint');}else setX(0);},450);})(t0);}
 function copyResult(){if(!cur)return;const G={ai:'AI 생성',partial:'부분 생성·합성',clean:'AI 기록 없음',unsure:'판단 어려움'}[cur.verdict];const t='[RAYON] '+cur.name+'\n판정: '+G+(cur.gen?' ('+cur.gen+')':'')+'\n'+cur.ev.map(v=>'- '+v.n+': '+v.tag).join('\n')+'\n※ 파일에 남은 기록을 읽은 결과예요.';
  const b=$('copyBtn');navigator.clipboard.writeText(t).then(()=>{b.textContent='복사했어요';},()=>{b.textContent='복사하지 못했어요';}).finally(()=>setTimeout(()=>b.textContent='결과 복사',1600));}
 function cancelScan(){cancelAnimationFrame(raf);$('scanline').style.display='none';setState('home');}
@@ -452,7 +477,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 let typeT=0;function typeOut(e,t){clearInterval(typeT);if(matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=t;return;}e.setAttribute('aria-label',t);let i=0;e.textContent='';typeT=setInterval(()=>{e.textContent=t.slice(0,++i)+(i<t.length?'_':'');if(i>=t.length)clearInterval(typeT);},55);}
 function show(res){const G={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',unsure:'판단 어려움'}[res.verdict],st=$('stamp');st.textContent=G;st.hidden=false;st.style.animation='none';void st.offsetWidth;st.style.animation='';$('readout').textContent='DONE · '+{ai:'AI GENERATED',partial:'PARTLY AI',clean:'NO TRACE',unsure:'UNKNOWN'}[res.verdict];
  const L=$('evList');L.textContent='';const ord={ok:1,est:2,no:3},rank=v=>v.key?0:ord[v.st];
- [...res.ev].sort((a,b)=>rank(a)-rank(b)).forEach(v=>{const d=el('details','ev '+(v.key?'ok':''));if(v.key)d.open=true;const s=el('summary');const rr=el('span','evr');rr.append(el('span','tag'+(v.st==='no'?' off':v.key?' fill':''),v.tag),el('i','chev'));s.append(el('span','',v.n),rr);d.style.animationDelay=(L.children.length*50+120)+'ms';d.append(s,el('p','',v.d));if(HELP[v.n])d.append(el('p','help','이게 뭐예요? '+HELP[v.n]));L.appendChild(d);});
+ [...res.ev].sort((a,b)=>rank(a)-rank(b)).forEach(v=>{const d=el('details','ev '+(v.key?'ok':''));if(v.key)d.open=true;const s=el('summary');const rr=el('span','evr');rr.append(el('span','tag'+(v.st==='no'?' off':v.key?' fill':''),v.tag),el('i','chev'));s.append(el('span','',v.n),rr);d.style.animationDelay=(L.children.length*50+120)+'ms';const peek=on=>{const p=[...$('pins').children].find(e=>e.dataset.k===v.n);d.classList.toggle('lit',on&&!!p);if(!p)return;p.classList.remove('peek');if(on){void p.offsetWidth;p.classList.add('peek');}};d.addEventListener('mouseenter',()=>peek(true));d.addEventListener('mouseleave',()=>peek(false));d.addEventListener('toggle',()=>{peek(true);setTimeout(()=>{if(!d.matches(':hover'))peek(false);},1500);});d.append(s,el('p','',v.d));if(HELP[v.n])d.append(el('p','help','이게 뭐예요? '+HELP[v.n]));L.appendChild(d);});
  const recs=res.ev.filter(v=>v.n!=='파일 상태'),S=$('sum');S.textContent='';S.append('기록 '+recs.length+'종 중 ',el('b','',recs.filter(v=>v.st!=='no').length+'종'),' 찾음 · 눌러서 자세히');
  if(res.verdict==='unsure'){$('unSay').textContent=res.ev.length?'이 기록만으론 모르겠어. AI를 안 썼다는 뜻은 아니야.':res.reasons[0];setState('unsure');const w=$('errWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
  else{const V={ai:{mood:'Found',bar:'FOUND.EXE',t:'흔적 찾았어!',g:'AI 생성',tag:'기록 확인',fill:1,lv:2,say:(res.gen||'AI 생성 표시')+' 기록이 파일에 남아 있어.',desc:'파일 안에 생성 도구가 남긴 기록이 들어 있어요. 추측이 아니라 기록을 읽은 결과예요. 다만 기록의 서명까지 검증한 것은 아니에요.'},
