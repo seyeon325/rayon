@@ -301,6 +301,44 @@ body{word-break:keep-all}
 .bubble,.obody p,.obody h2{text-wrap:balance}
 .lab dd,.guide li,.rel p,.ev p,#resDesc,.choice small,.sub{text-wrap:pretty}
 .greet .bubble{flex:1}
+/* === hierarchy pass: neon marks only the thing to act on or the key result.
+   text = content, dim green = structure, grey-green = secondary === */
+.top{color:var(--sub)}.switch{border-color:var(--dim)}.switch button{color:var(--sub)}.switch button.on{background:var(--dim);color:var(--text)}
+.device{border-color:var(--dim);box-shadow:0 0 0 6px var(--ink),0 0 0 8px #123f0c}
+.statusbar{color:var(--sub)}.statusbar b i{background:var(--sub)}
+.helpb span{border-color:var(--dim)}
+.bubble{border-color:var(--dim)}.bubble::before{background:var(--dim)}
+.label{color:var(--sub)}
+.choice{border-color:var(--dim)}.choice .tx i{color:var(--sub)}.choice::after{background:var(--dim)}
+.ico{border-color:var(--dim)}
+@media (hover:hover){.choice:hover{border-color:var(--neon)}}
+.choice.go{border-color:var(--neon)}
+.chips button{color:var(--text)}
+.tabs button.on{color:var(--ink)}
+.back{color:var(--text)}
+[data-state=home] .table,[data-state=label] .table,[data-state=guide] .table{border-color:var(--dim)}
+[data-state=home] .table.drag,[data-view=app][data-state=table] .table{border-color:var(--neon)}
+@media (hover:hover){[data-state=home] .table:hover,[data-state=guide] .table:hover{border-color:var(--neon)}}
+[data-view=web][data-state=home] .right,[data-view=web][data-state=label] .right,[data-view=web][data-state=guide] .right,[data-view=web][data-state=scan] .right{border-color:var(--dim);box-shadow:8px 8px 0 #123f0c}
+.btn.sec{border-color:var(--dim)}
+button.tag,a.tag{border-color:var(--dim)}
+.ev .tag:not(.fill):not(.off){border-color:var(--dim);color:var(--text)}
+.pins span.on{border-color:var(--dim);color:var(--text)}
+.rel b{color:var(--text)}
+.lab dt{color:var(--sub)}
+.more summary{color:var(--text)}
+.src a,.golink{color:var(--sub)}
+.mock>span{color:var(--text)}
+.guide li::before{background:var(--ink);color:var(--neon);outline:2px solid var(--dim);outline-offset:-2px}
+.guide li.done::before{content:"OK";background:var(--neon);color:var(--ink);outline:0}
+.guide li.done b{color:var(--sub)}
+.readout{color:var(--sub)}body[data-state=result] .readout,body[data-state=unsure] .readout,body[data-state=scan] .readout{color:var(--neon)}
+.rt,.rl{opacity:.55}
+/* a little more distance between levels */
+.grade{font-size:40px}
+[data-view=web] .greet .bubble b{font-size:24px}
+.choice b{font-size:18px}[data-view=web] .choice b{font-size:19px}
+.sum{color:var(--sub)}
 #ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
