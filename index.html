@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
 <style>
-:root{--neon:#39FF14;--dim:#238C14;--ink:#050505;--text:#EFFFEA;--sub:#7F9A7A;--px:'Silkscreen',monospace;--kr:'Noto Sans KR',sans-serif;--kpx:'Galmuri11','Noto Sans KR',sans-serif;color-scheme:dark;/* concept: RAY's x-ray lab. left/top = exam table (the image), right/below = readout. one window per screen, only for verdicts */}
+:root{--neon:#39FF14;--dim:#238C14;--ink:#050505;--text:#EFFFEA;--sub:#A3B89E;--px:'Silkscreen',monospace;--kr:'Noto Sans KR',sans-serif;--kpx:'Galmuri11','Noto Sans KR',sans-serif;color-scheme:dark;/* concept: RAY's x-ray lab. left/top = exam table (the image), right/below = readout. one window per screen, only for verdicts */}
 html,body{height:100%;margin:0;background:#020402;color:var(--text);font-family:var(--kr);font-size:14px;line-height:1.5}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -408,6 +408,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
 @media (max-width:600px){.wgrid{grid-template-columns:1fr}.whead{padding:18px 18px 0}.wtabs,.wbody{padding-left:18px;padding-right:18px}#why{padding:0}.wbox{max-height:100%;height:100%;box-shadow:none}.wrow{grid-template-columns:1fr;gap:2px}.wrow i{text-align:left}}
 @media (prefers-reduced-motion:reduce){.tl li{animation:none}}
 .nofile .btn{margin-top:4px}.nf{list-style:none;margin:4px 0 0;padding:0;counter-reset:nf}.nf li{position:relative;padding:8px 0 8px 30px;border-top:1px solid var(--dim);font-size:13px;line-height:1.55;color:var(--sub);counter-increment:nf}.nf li::before{content:counter(nf,decimal-leading-zero);position:absolute;left:0;top:9px;font-family:var(--px);font-size:10px;color:var(--neon)}.nf li b{display:block;font-family:var(--kpx);font-weight:400;font-size:14px;color:var(--text)}.nfl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nfl a{border:2px solid var(--dim);color:var(--neon);font-size:12px;padding:6px 10px;text-decoration:none}.nfl a:hover{border-color:var(--neon)}.nfn{font-size:12px;color:var(--sub);border-left:4px solid var(--dim);padding:6px 10px;margin:6px 0 4px}.helpb.nudge span{animation:flash 1s steps(1) 8}[data-view=web][data-state=table] .scroll{align-items:stretch}[data-view=web][data-state=table] .left>div{display:flex;flex-direction:column;height:100%}[data-view=web][data-state=table] .table{flex:1;height:auto;min-height:480px}
+.rnote,.gnote{font-size:12px;line-height:1.6;color:var(--sub);border-left:4px solid var(--dim);padding:6px 10px;margin:12px 0 0}.gnote{display:none;margin:0}[data-state=guide] .gnote{display:block}#resGrade,#unGrade{font-size:24px;line-height:1.35;margin-top:4px;text-wrap:balance}#errWin .bar{background:var(--dim);color:var(--text)}@media (min-width:901px){[data-view=web][data-state=home] .scroll{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}[data-view=web][data-state=home] .right{order:-1}[data-view=web][data-state=home] .table{min-height:420px}[data-view=web][data-state=home] .drop b{font-size:20px}}@media (min-width:901px){[data-view=web][data-state=label] .mock .post{zoom:1.7}[data-view=web][data-state=label] .mock>span{font-size:16px}}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{width:min(360px,100%);text-align:center}.mbox img{width:100%;border:2px solid var(--neon);display:block}
 .shake{animation:shake .3s steps(3)}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -425,10 +426,10 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
   <div class="left">
    <div>
     <div class="table" id="table"><i class="rt"></i><i class="rl"></i><i class="cross"></i><i class="idle"></i><div class="readout" id="readout">TABLE 01 · READY</div><div class="mock" id="mock"><div class="post"><i class="av"></i><i class="l1"></i><i class="l2"></i><em id="mockTag">AI</em></div><span id="mockCap"></span></div><div class="pins" id="pins"></div><div class="stamp" id="stamp" hidden></div>
-     <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>검사대에 올리기</b><span class="v-app">원본 파일이 있다면 눌러서 고르세요</span><span class="v-web">원본 이미지·영상을 고르거나, 끌어다 놓거나, 붙여넣으세요</span></label>
+     <label class="drop s-home" for="file" tabindex="0" id="dropLabel"><i class="plus"></i><b>파일 바로 확인하기</b><span class="v-app">원본 파일이 있다면 눌러서 고르세요</span><span class="v-web">원본 이미지·영상을 고르거나, 끌어다 놓거나, 붙여넣으세요</span></label>
      <div class="shot" id="shot" hidden><span id="noprev">NO PREVIEW</span><img id="imgA" alt="검사 중인 이미지" hidden><img id="imgB" alt="" hidden><video id="vid" muted playsinline loop hidden></video><i id="scanline"></i></div>
      <div class="split" id="split" role="slider" tabindex="0" aria-label="원본과 엑스레이 비교" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-     <button class="xbtn s-done" id="xbtn" onclick="toggleX()" hidden>X-RAY</button>
+     <button class="xbtn s-done" id="xbtn" onclick="toggleX()" hidden title="엑스레이는 기록을 보여 주는 연출이에요. AI 영역을 찾아낸 것은 아니에요.">X-RAY</button>
     </div>
     <input type="file" id="file" accept="image/*,video/*" hidden>
     <div class="fname s-scan s-done" id="fileLine"></div>
@@ -448,7 +449,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    </div>
    <div class="s-table"><button class="back" onclick="setState('home')">처음으로</button></div>
    <div class="say s-table"><canvas id="rayTab" width="90" height="75"></canvas><div class="bubble"><b>원본 파일을 올려줘</b>파일에 남은 제작 기록을 읽어 줄게.</div></div>
-   <div class="s-table nofile"><button class="btn" onclick="$('file').click()">원본 파일 고르기</button><details class="more"><summary>원본 파일이 없다면<small>찾는 방법 · 공식 확인 · 이의신청</small><i class="chev"></i></summary><ol class="nf"><li><b>처음 저장한 곳에서 찾기</b>휴대폰 사진첩, 클라우드, 작업 폴더의 처음 파일. SNS에서 다시 받은 파일은 기록이 지워져 있어요.</li><li><b>편집 앱의 원본 · 프로젝트 파일</b>포토샵, 캔바 등에서 내보내기 전 파일을 확인해요.</li><li><b>플랫폼 공식 안내 · 이의신청</b><span class="nfl"><a href="https://about.fb.com/ko/news/2024/04/our-approach-to-labeling-ai-generated-content-and-manipulated-media/" target="_blank" rel="noopener">Instagram · Facebook</a><a href="https://help.pinterest.com/en/article/gen-ai-labels" target="_blank" rel="noopener">Pinterest</a><a href="https://support.tiktok.com/ko/using-tiktok/creating-videos/ai-generated-content" target="_blank" rel="noopener">TikTok</a><a href="https://support.google.com/youtube/answer/14328491" target="_blank" rel="noopener">YouTube</a></span></li></ol><p class="nfn">파일이 없으면 기록은 확인할 수 없어요. 그렇다고 AI를 썼다는 뜻은 아니에요.</p></details></div>
+   <div class="s-table nofile"><button class="btn" onclick="$('file').click()">원본 파일 고르기</button><details class="more"><summary>원본 파일이 없다면<small>찾는 방법 · 공식 확인 · 이의신청</small><i class="chev"></i></summary><ol class="nf"><li><b>처음 저장한 곳에서 찾기</b>휴대폰 사진첩, 클라우드, 작업 폴더의 처음 파일. SNS에서 다시 받은 파일은 기록이 제거됐을 수 있어요.</li><li><b>편집 앱의 원본 · 프로젝트 파일</b>포토샵, 캔바 등에서 내보내기 전 파일을 확인해요.</li><li><b>플랫폼 공식 안내 · 이의신청</b><span class="nfl"><a href="https://about.fb.com/ko/news/2024/04/our-approach-to-labeling-ai-generated-content-and-manipulated-media/" target="_blank" rel="noopener">Instagram · Facebook</a><a href="https://help.pinterest.com/en/article/gen-ai-labels" target="_blank" rel="noopener">Pinterest</a><a href="https://support.tiktok.com/ko/using-tiktok/creating-videos/ai-generated-content" target="_blank" rel="noopener">TikTok</a><a href="https://support.google.com/youtube/answer/14328491" target="_blank" rel="noopener">YouTube</a></span></li></ol><p class="nfn">파일이 없으면 기록은 확인할 수 없어요. 그렇다고 AI를 썼다는 뜻은 아니에요.</p></details></div>
    <div class="s-home" id="homeTop">
     <div class="label" style="margin-bottom:4px">EXAMPLE</div>
     <div class="chips"><button onclick="sample('gpt')">AI로 만든 이미지</button><button onclick="sample('part')">일부만 AI 편집</button><button onclick="sample('shot')">기록 없는 캡처</button></div>
@@ -464,10 +465,11 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    <!-- NO-LABEL GUIDE -->
    <div class="s-guide"><button class="back" onclick="setState('home')">처음으로</button></div>
    <div class="say s-guide"><canvas id="rayGuide" width="90" height="75"></canvas><div class="bubble"><b>라벨이 없다고 AI가 아닌 건 아니야</b><span id="guideSay">확인한 건 눌러서 체크해 봐.</span></div></div>
+   <p class="s-guide gnote">다 확인해도 AI 사용 여부를 확정하지 못할 수 있어요. 해당 없는 단계는 건너뛰고, 모르는 건 판단을 미뤄도 괜찮아요.</p>
    <ol class="s-guide guide" id="guideList">
     <li><b>설명란과 메뉴를 다시 보기</b>라벨이 화면에 바로 안 보이고 설명란이나 메뉴 안에 있는 경우가 있어요. YouTube는 비현실적이거나 일부만 바꾼 콘텐츠의 라벨을 설명란에 둬요.</li>
     <li><b>올린 사람이 쓴 글 보기</b>제목, 해시태그, 프로필에 AI로 만들었다고 직접 적어 둔 경우가 많아요.</li>
-    <li><b>원본 파일이 있다면 검사대에 올리기</b>파일 안에 남은 기록을 읽어줘요. 캡처나 SNS에서 저장한 파일은 기록이 지워져서 읽을 수 없어요.<br><button class="tag" onclick="event.stopPropagation();pickFile()">검사대에 올리기</button></li>
+    <li><b>원본 파일이 있다면 검사대에 올리기</b>파일 안에 남은 기록을 읽어줘요. 캡처나 저장 과정에서 제작 기록이 제거될 수 있어요.<br><button class="tag" onclick="event.stopPropagation();pickFile()">검사대에 올리기</button></li>
     <li><b>숨은 워터마크 확인하기</b>Google, OpenAI 등의 AI 이미지·영상에는 픽셀에 숨은 표시가 들어가요. 안 나와도 사람이 만들었다는 뜻은 아니에요.<br><a class="tag" href="https://synthid.com" target="_blank" rel="noopener" onclick="event.stopPropagation()">SynthID Detector 열기</a></li>
     <li><b>그래도 모르면, 모르는 채로 두기</b>확인되지 않은 것을 AI라고도, 진짜라고도 단정하지 않는 게 가장 정확해요. 공유하기 전에 출처를 한 번 더 보는 것으로 충분해요.</li>
    </ol>
@@ -481,20 +483,20 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    <div class="win s-result" id="resWin"><div class="bar"><span id="resBar">FOUND.EXE</span><i class="x"></i></div>
     <div class="body">
      <div class="say"><canvas id="rayRes" width="90" height="75"></canvas><div class="bubble" id="resSay"></div></div>
-     <div class="sub" style="margin-top:16px">AI 사용 정도</div>
+     <div class="sub" style="margin-top:16px">확인된 제작 기록</div>
      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="grade" id="resGrade" aria-live="polite">-</div><span class="tag" id="resTag">추정</span><span class="tag off" id="resDemo" hidden>예시 결과</span></div>
-     <div class="levels" id="levels"><div></div><div></div><div></div></div>
-     <div class="lv" id="lv"><span>기록 없음</span><span>부분 생성</span><span>AI 생성</span></div>
+     <div class="levels" id="levels" hidden><div></div><div></div><div></div></div><div class="lv" id="lv" hidden><span></span><span></span><span></span></div>
+     <p class="rnote">파일에 남은 기록을 읽은 결과예요. 실제 제작 과정 전체를 검증한 것은 아니에요.</p>
      <p style="margin:14px 0 0;font-size:13px" id="resDesc"></p>
     </div></div>
 
    <!-- UNSURE -->
-   <div class="win s-unsure" id="errWin"><div class="bar"><span>ERROR</span><i class="x"></i></div>
+   <div class="win s-unsure" id="errWin"><div class="bar"><span>NO RECORD FOUND</span><i class="x"></i></div>
     <div class="body">
      <div class="say"><canvas id="rayUn" width="90" height="75"></canvas><div class="bubble" id="unSay">이 기록만으론 모르겠어. AI를 안 썼다는 뜻은 아니야.</div></div>
-     <div class="grade" id="unGrade" style="font-size:24px;margin-top:16px">판단 어려움</div>
+     <div class="sub" style="margin-top:16px">확인된 제작 기록</div><div class="grade" id="unGrade">AI 관련 기록을 확인하지 못했어요</div>
      
-     <div class="sub" id="unTip" style="margin-top:10px">숨은 워터마크는 <a href="https://synthid.com" target="_blank" rel="noopener">SynthID Detector</a>에서 확인할 수 있어요. 캡처나 저장본은 기록이 지워져서, 원본 파일이 있어야 읽을 수 있어요.</div>
+     <div class="sub" id="unTip" style="margin-top:10px">숨은 워터마크는 <a href="https://synthid.com" target="_blank" rel="noopener">SynthID Detector</a>에서 확인할 수 있어요. 캡처나 저장 과정에서 제작 기록이 제거될 수 있어요.</div>
     </div></div>
 
    <div class="s-done rel" id="labelRel"><b id="relT"></b><p id="relD"></p><button class="tag" onclick="openLabel()">플랫폼별 라벨 뜻 보기</button></div>
@@ -649,9 +651,9 @@ function choose(n){const go=()=>{$('choices').querySelectorAll('.choice').forEac
  if(matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return;}pickHi(n);$('choices').querySelector('.choice[data-c="'+n+'"]').classList.add('go');setTimeout(go,260);}
 document.addEventListener('DOMContentLoaded',()=>{});
 function relText(res){const v=res.verdict,T=$('relT'),D=$('relD');
- if(v==='ai'){T.textContent='이 기록이 AI 라벨과 관련될 수 있어요';D.textContent='SNS는 파일 안의 AI 표시와 제작 기록을 읽어 라벨을 붙여요. 이 파일에는 "AI로 생성"이라는 기록이 남아 있어요.';}
- else if(v==='partial'){T.textContent='일부 편집 기록도 AI 라벨과 관련될 수 있어요';D.textContent='이 파일에는 "일부에 AI를 썼다"는 기록이 있어요. 플랫폼 라벨은 전체 생성과 일부 편집을 구분하지 않는 경우가 많아서, 같은 라벨이 붙을 수 있어요. 사실과 다르게 보인다면 이의를 제기할 때 이 결과 카드를 근거로 쓸 수 있어요.';}
- else{T.textContent='이 파일에는 AI 기록이 없어요';D.textContent=(res.ev.some(e=>e.tag==='캡처 추정')?'화면 캡처라서 원래 기록이 남아 있지 않아요. ':'')+'그런데도 라벨이 붙었다면 플랫폼의 자동 판단일 수 있어요. 재검토나 이의 신청을 할 때 원본 파일과 이 결과 카드를 근거로 쓸 수 있어요.';}}
+ if(v==='ai'){T.textContent='이 기록이 AI 라벨과 관련될 수 있어요';D.textContent='플랫폼은 파일 안의 AI 표시와 제작 기록을 참고해 라벨을 붙일 수 있어요. 이 파일에는 "AI로 생성"이라는 기록이 남아 있어요.';}
+ else if(v==='partial'){T.textContent='일부 편집 기록도 AI 라벨과 관련될 수 있어요';D.textContent='이 파일에는 "일부에 AI를 썼다"는 기록이 있어요. 플랫폼 라벨은 전체 생성과 일부 편집을 구분하지 않는 경우가 많아서, 같은 라벨이 붙을 수 있어요. 확인 결과는 참고 정보로 저장할 수 있어요.';}
+ else{T.textContent='이 파일에서는 AI 관련 기록을 확인하지 못했어요';D.textContent=(res.ev.some(e=>e.tag==='캡처 추정')?'화면 캡처라서 원래 기록이 남아 있지 않아요. ':'')+'그런데도 라벨이 붙었다면 플랫폼의 자동 분류 등 다른 기준일 수 있어요. 실제 이유는 RAYON이 확인할 수 없어요. 플랫폼에 재검토를 요청할 때 원본 파일과 함께, 이 확인 결과를 참고 정보로 저장해 둘 수 있어요.';}}
 const IDLE=['home','label','guide','table'];
 function setState(s){if(document.body.dataset.state!==s&&!(document.body.dataset.state==='scan'&&s!=='home')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');clearTimeout(wipeT);wipeT=setTimeout(()=>w.classList.remove('go'),420);}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=IDLE.includes(s);$('xbtn').hidden=!(cur&&cur.url)||cur.video||IDLE.includes(s)||s==='scan';$('split').classList.toggle('has',!$('xbtn').hidden);if(IDLE.includes(s)){setX(0);$('readout').textContent=s==='label'?'LABEL POSITION':'TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}fitHome();}
 if(window.innerWidth>=1000)setView('web');
@@ -709,10 +711,10 @@ async function analyze(file){
  let verdict='unsure';
  if(aiPart&&!aiFull)verdict='partial';else if((gen&&!firefly)||aiFull)verdict='ai';else if(firefly)verdict='partial';else if(make||model)verdict='clean';
  const ev=[
-  c2pa?{n:'제작 기록 (C2PA)',st:'ok',tag:'찾음',d:'콘텐츠 자격 증명이 파일에 들어 있어요.'+cinfo+' 서명이 유효한지까지는 검증하지 않아요.'}:{n:'제작 기록 (C2PA)',st:'no',tag:'없음',d:'SNS에서 저장하거나 캡처하면 지워지는 경우가 많아요.'},
-  aiFull?{n:'AI 표시',key:1,st:'ok',tag:'AI 생성',d:'디지털 소스 유형이 "AI로 생성한 미디어"로 적혀 있어요.'}:aiPart?{n:'AI 표시',key:1,st:'ok',tag:'부분 AI',d:'디지털 소스 유형이 "AI 요소가 합성된 미디어"로 적혀 있어요.'}:{n:'AI 표시',st:'no',tag:'없음',d:'없다고 해서 AI를 안 쓴 건 아니에요.'},
-  gen?{n:'생성기 이름',key:1,st:'ok',tag:'찾음',d:gen+' 기록이 파일에 남아 있어요.'+(issuer?' 제작 기록의 발급자·도구 이름에서 읽었어요.':'')+(snip?' → '+snip.slice(0,140)+(snip.length>140?'…':''):'')}:{n:'생성기 이름',st:'no',tag:'없음',d:'알려진 생성 도구의 서명을 찾지 못했어요.'},
-  (make||model)?{n:'카메라 정보',st:'est',tag:'찾음',d:[make,model].filter(Boolean).join(' ')+(software?' · '+software:'')+' · 이 기록은 수정될 수 있어요.'}:software?{n:'카메라 정보',st:'est',tag:'편집 기록만',d:'카메라 정보는 없고 소프트웨어 기록만 있어요: '+software}:{n:'카메라 정보',st:'no',tag:'없음',d:'촬영 기기나 편집 프로그램 기록이 없어요.'},
+  c2pa?{n:'제작 기록 (C2PA)',st:'ok',tag:'찾음',d:'콘텐츠 자격 증명이 파일에 들어 있어요.'+cinfo+' 서명이 유효한지까지는 검증하지 않아요.'}:{n:'제작 기록 (C2PA)',st:'no',tag:'미확인',d:'SNS에서 저장하거나 캡처하면 지워지는 경우가 많아요.'},
+  aiFull?{n:'AI 표시',key:1,st:'ok',tag:'AI 생성',d:'디지털 소스 유형이 "AI로 생성한 미디어"로 적혀 있어요.'}:aiPart?{n:'AI 표시',key:1,st:'ok',tag:'부분 AI',d:'디지털 소스 유형이 "AI 요소가 합성된 미디어"로 적혀 있어요.'}:{n:'AI 표시',st:'no',tag:'미확인',d:'없다고 해서 AI를 안 쓴 건 아니에요.'},
+  gen?{n:'생성기 이름',key:1,st:'ok',tag:'찾음',d:gen+' 기록이 파일에 남아 있어요.'+(issuer?' 제작 기록의 발급자·도구 이름에서 읽었어요.':'')+(snip?' → '+snip.slice(0,140)+(snip.length>140?'…':''):'')}:{n:'생성기 이름',st:'no',tag:'미확인',d:'알려진 생성 도구의 서명을 찾지 못했어요.'},
+  (make||model)?{n:'카메라 정보',st:'est',tag:'찾음',d:[make,model].filter(Boolean).join(' ')+(software?' · '+software:'')+' · 이 기록은 수정될 수 있어요.'}:software?{n:'카메라 정보',st:'est',tag:'편집 기록만',d:'카메라 정보는 없고 소프트웨어 기록만 있어요: '+software}:{n:'카메라 정보',st:'no',tag:'미확인',d:'촬영 기기나 편집 프로그램 기록이 없어요.'},
   SYN,
   {n:'파일 상태',st:shot||aiSize||(w&&w<600)?'est':'ok',tag:shot?'캡처 추정':aiSize?'생성기 기본 크기':(w&&w<600)?'작은 이미지':'정상',d:fmt+(isVid?' 영상':'')+(w?' · '+w+'×'+h+'px':'')+' · '+(file.size>MB?(file.size/MB).toFixed(1)+'MB':(file.size/1024).toFixed(0)+'KB')+(shot?' · 화면 캡처로 보여요.':'')+(aiSize?' · 생성 도구가 기본으로 내보내는 크기와 같아요. 약한 단서라 판정에는 쓰지 않아요.':'')}];
  const reasons=[];if(shot)reasons.push('화면 캡처로 보여요');if(!c2pa)reasons.push('제작 기록(C2PA)이 없어요');if(noMeta)reasons.push('카메라·편집 기록이 모두 지워져 있어요');if(w&&w<600)reasons.push('이미지가 작아요 (가로 '+w+'px)');
@@ -765,11 +767,11 @@ function runScan(res,label){cur=res;cancelAnimationFrame(raf);
   while(!res.pins&&shown<done){const [k,i]=PIN[shown++],v=res.ev[i]||res.ev[shown-1];if(v){const p=el('span',v.key?'ok':v.st!=='no'?'on':'',k+' '+(k==='생성기'&&res.gen?res.gen.split(' (')[0].split(' · ')[0]:v.tag));p.dataset.k=v.n;$('pins').appendChild(p);}}
   if(q<1){raf=requestAnimationFrame(frame);return;}
   setTimeout(()=>{line.style.display='none';show(res);if(res.url&&!res.video){setSplit(0);slideTo(.5);const h=$('split');h.classList.remove('hint');void h.offsetWidth;h.classList.add('hint');}else setX(0);},450);})(t0);}
-function copyResult(){if(!cur)return;const G=cur.g||{ai:'AI 생성',partial:'부분 생성·합성',clean:'AI 기록 없음',unsure:'판단 어려움'}[cur.verdict];const t='[RAYON] '+cur.name+'\n판정: '+G+(cur.gen?' ('+cur.gen+')':'')+'\n'+cur.ev.map(v=>'- '+v.n+': '+v.tag).join('\n')+(cur.link?'\n'+cur.link+'\n※ '+(cur.demo?'예시 결과예요.':'올린 사람이 쓴 제목·해시태그를 읽은 결과예요.'):'\n※ 파일에 남은 기록을 읽은 결과예요.');
+function copyResult(){if(!cur)return;const G=cur.g||LABELS[cur.verdict];const t='[RAYON] '+cur.name+'\n확인 결과: '+G+(cur.gen?' ('+cur.gen+')':'')+'\n'+cur.ev.map(v=>'- '+v.n+': '+v.tag).join('\n')+(cur.link?'\n'+cur.link+'\n※ '+(cur.demo?'예시 결과예요.':'올린 사람이 쓴 제목·해시태그를 읽은 결과예요.'):'\n※ 파일에 남은 기록을 읽은 결과예요.');
  const b=$('copyBtn');navigator.clipboard.writeText(t).then(()=>{b.textContent='복사했어요';},()=>{b.textContent='복사하지 못했어요';}).finally(()=>setTimeout(()=>b.textContent='결과 복사',1600));}
 function cancelScan(){cancelAnimationFrame(raf);$('scanline').style.display='none';setState('home');}
 const HELP={'제작 기록 (C2PA)':'사진·영상이 어떤 도구로 만들어지고 고쳐졌는지 파일에 적어 두는 표준 기록이에요. 카메라, 편집 앱, AI 도구가 남겨요.','AI 표시':'"이 파일은 AI가 만들었다"고 파일 안에 적어 두는 표준 표시예요. 플랫폼의 AI 라벨이 주로 이걸 보고 붙어요.','생성기 이름':'어떤 AI 도구가 만들었는지 알려주는 이름이나 설정값이에요.','카메라 정보':'찍은 기기와 편집 프로그램 이름이에요. 누구나 지우거나 바꿀 수 있어서 참고용이에요.','숨은 워터마크 (SynthID)':'눈에 안 보이게 픽셀에 심는 표시예요. 파일의 기록이 지워져도 남을 수 있어요.','플랫폼 표시':'올린 사람이 직접 켜거나 플랫폼이 붙인 AI 표시예요.','제목·해시태그':'공식 표시와 별개로, 올린 사람이 제목이나 해시태그에 AI라고 적어 두는 경우가 많아요.','AI가 쓰인 범위':'전체를 AI로 만든 건지, 일부만 고친 건지를 말해요. 지금 플랫폼 라벨은 대부분 이걸 구분해 주지 않아요.'};
-const LABELS={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',unsure:'판단 어려움'};
+const LABELS={ai:'AI 생성 기록 확인',partial:'AI 편집 기록 확인',clean:'AI 기록 미확인',unsure:'AI 기록 미확인'};
 function addRecent(n,meta,v,g){const li=el('li'),t=el('div','t');t.append(el('b','',n),el('small','',meta));li.append(t);const lab=el('span','lab',g||LABELS[v]);if(v==='unsure')lab.style.color='var(--sub)';li.append(lab);$('recent').prepend(li);}
 let saved=[];try{saved=JSON.parse(localStorage.getItem('rayon-history')||'[]');}catch(e){}
 saved=saved.filter(r=>r.s!=='YouTube');saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v,r.g));
@@ -799,23 +801,23 @@ function makeCard(){if(!cur)return;const W=1080,H=1350,c=document.createElement(
   x.fillStyle=N;x.fillRect(X+w/2-3,Y,6,h);x.strokeStyle=N;x.lineWidth=4;x.strokeRect(X,Y,w,h);
   x.font='700 22px Silkscreen,monospace';[['ORIGINAL',X+14],['X-RAY',X+w/2+18]].forEach(([t,tx])=>{const tw=x.measureText(t).width;x.fillStyle='#050505';x.fillRect(tx-8,Y+h-46,tw+16,34);x.fillStyle=N;x.fillText(t,tx,Y+h-21);});top=570;}
  const rk=pic?9:14,r=document.createElement('canvas');drawRay(r,cur.verdict==='unsure'?'Unsure':cur.verdict==='clean'?'Done':'Found',rk);x.imageSmoothingEnabled=false;x.drawImage(r,80,top);
- const gx=pic?400:560,gy=top+(pic?40:110),G=cur.g||(cur.verdict==='partial'?'부분 생성':LABELS[cur.verdict]);
- x.fillStyle='#7F9A7A';x.font='32px '+K;x.fillText('AI 사용 정도',gx,gy);x.fillStyle='#EFFFEA';x.font='700 '+(G.length>5?76:92)+'px '+K;x.fillText(G,gx-4,gy+110);
- x.fillStyle=N;x.font='34px '+K;x.fillText(cur.demo?'예시 결과':cur.link?'올린 사람이 쓴 글':cur.verdict==='unsure'?'기록 부족':cur.verdict==='clean'?'추정':'기록 확인',gx,gy+170);
+ const gx=pic?400:560,gy=top+(pic?40:110),G=cur.g||LABELS[cur.verdict];
+ x.fillStyle='#7F9A7A';x.font='32px '+K;x.fillText('확인된 제작 기록',gx,gy);x.fillStyle='#EFFFEA';x.font='700 '+(G.length>5?(pic?72:58):92)+'px '+K;x.fillText(G,gx-4,gy+110);
+ x.fillStyle=N;x.font='34px '+K;x.fillText(cur.demo?'예시 결과':cur.link?'올린 사람이 쓴 글':cur.verdict==='unsure'||cur.verdict==='clean'?'파일 기록 기준':'기록 확인',gx,gy+170);
  let y=pic?860:620;x.fillStyle='#EFFFEA';x.font='30px '+S;let nm=cur.name;while(x.measureText(nm).width>900&&nm.length>8)nm=nm.slice(0,-2);x.fillText(nm+(nm!==cur.name?'…':''),80,y);
  x.fillStyle='#238C14';x.fillRect(80,y+26,W-160,4);y+=pic?76:110;const step=pic?54:78,fs=pic?30:36,ord=v=>v.key?0:v.st==='no'?2:1;[...cur.ev].sort((a,b)=>ord(a)-ord(b)).slice(0,6).forEach(v=>{x.fillStyle=v.st==='no'?'#7F9A7A':'#EFFFEA';x.font=(v.key?'700 ':'')+fs+'px '+S;x.fillText(v.n,80,y);x.fillStyle=v.st==='no'?'#7F9A7A':N;x.textAlign='right';x.fillText(v.tag,W-80,y);x.textAlign='left';y+=step;});
  x.fillStyle='#7F9A7A';x.font='26px '+S;x.fillText('파일에 남은 기록을 읽은 결과예요. 내용이 사실인지와는 다른 문제예요.',80,H-76);
  $('cardImg').src=c.toDataURL('image/png');$('modal').hidden=false;$('modal').querySelector('button').focus();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 let typeT=0;function typeOut(e,t){clearInterval(typeT);if(matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=t;return;}e.setAttribute('aria-label',t);let i=0;e.textContent='';typeT=setInterval(()=>{e.textContent=t.slice(0,++i)+(i<t.length?'_':'');if(i>=t.length)clearInterval(typeT);},55);}
-function show(res){relText(res);const G={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',unsure:'판단 어려움'}[res.verdict],st=$('stamp');st.textContent=res.g||G;st.hidden=false;st.style.animation='none';void st.offsetWidth;st.style.animation='';$('readout').textContent='DONE · '+(res.ro?res.ro:res.link&&!res.demo?(res.verdict==='unsure'?'NO LABEL':'LABELED'):res.g==='조회 못 함'?'NO DATA':{ai:'AI GENERATED',partial:'PARTLY AI',clean:'NO TRACE',unsure:'UNKNOWN'}[res.verdict]);
+function show(res){relText(res);const G=LABELS[res.verdict],st=$('stamp');st.textContent=res.g||G;st.hidden=false;st.style.animation='none';void st.offsetWidth;st.style.animation='';$('readout').textContent='DONE · '+(res.ro?res.ro:res.link&&!res.demo?(res.verdict==='unsure'?'NO LABEL':'LABELED'):res.g==='조회 못 함'?'NO DATA':{ai:'AI RECORD FOUND',partial:'EDIT RECORD FOUND',clean:'NO RECORD FOUND',unsure:'NO RECORD FOUND'}[res.verdict]);
  const L=$('evList');L.textContent='';const ord={ok:1,est:2,no:3},rank=v=>v.key?0:ord[v.st];
  [...res.ev].sort((a,b)=>rank(a)-rank(b)).forEach(v=>{const d=el('details','ev '+(v.key?'ok':''));if(v.key)d.open=true;const s=el('summary');const rr=el('span','evr');rr.append(el('span','tag'+(v.st==='no'?' off':v.key?' fill':''),v.tag),el('i','chev'));s.append(el('span','',v.n),rr);d.style.animationDelay=(L.children.length*50+120)+'ms';const peek=on=>{const p=[...$('pins').children].find(e=>e.dataset.k===v.n);d.classList.toggle('lit',on&&!!p);if(!p)return;p.classList.remove('peek');if(on){void p.offsetWidth;p.classList.add('peek');}};d.addEventListener('mouseenter',()=>peek(true));d.addEventListener('mouseleave',()=>peek(false));d.addEventListener('toggle',()=>{peek(true);setTimeout(()=>{if(!d.matches(':hover'))peek(false);},1500);});d.append(s,el('p','',v.d));if(v.href){const a=el('a','golink',v.hrefText);a.href=v.href;a.target='_blank';a.rel='noopener';d.append(a);}if(HELP[v.n])d.append(el('p','help','이게 뭐예요? '+HELP[v.n]));L.appendChild(d);});
  const recs=res.ev.filter(v=>v.n!=='파일 상태'),S=$('sum');S.textContent='';S.append('기록 '+recs.length+'종 중 ',el('b','',recs.filter(v=>v.st!=='no').length+'종'),' 찾음 · 눌러서 자세히');
- if(res.verdict==='unsure'){$('unSay').textContent=res.say||(res.ev.length?'이 기록만으론 모르겠어. AI를 안 썼다는 뜻은 아니야.':res.reasons[0]);$('unGrade').textContent=res.g||'판단 어려움';setState('unsure');const w=$('errWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
- else{const V=res.V||{ai:{mood:'Found',bar:'FOUND.EXE',t:'흔적 찾았어!',g:'AI 생성',tag:'기록 확인',fill:1,lv:2,say:(res.gen||'AI 생성 표시')+' 기록이 파일에 남아 있어.',desc:'파일 안에 생성 도구가 남긴 기록이 들어 있어요. 추측이 아니라 기록을 읽은 결과예요. 다만 기록의 서명까지 검증한 것은 아니에요.'},
-   partial:{mood:'Found',bar:'FOUND.EXE',t:'흔적 찾았어!',g:'부분 생성·합성',tag:res.demo?'추정':'기록 확인',fill:!res.demo,lv:1,say:res.demo?'배경 하늘이 AI로 바뀐 것 같아.':'일부에 AI가 쓰였다는 기록이 있어.',desc:res.demo?'사람은 실제 촬영으로 보이고, 배경 하늘만 AI로 바뀐 것으로 보여요.':'AI 요소가 합성되었다는 표시나 생성형 편집 도구의 기록이 들어 있어요.'},
-   clean:{mood:'Done',bar:'CLEAR.EXE',t:'흔적은 안 보여',g:'AI 기록 없음',tag:'추정',fill:0,lv:0,say:[res.make,res.model].filter(Boolean).join(' ')+' 촬영 기록이 남아 있어.',desc:'AI 관련 기록은 없고 카메라 정보가 남아 있어요. 다만 이 기록은 지우거나 바꿀 수 있어서 확정은 아니에요.'}}[res.verdict];
+ if(res.verdict==='unsure'){$('unSay').textContent=res.say||(res.ev.length?'이 기록만으론 모르겠어. AI를 안 썼다는 뜻은 아니야.':res.reasons[0]);$('unGrade').textContent=res.g||'AI 관련 기록을 확인하지 못했어요';setState('unsure');const w=$('errWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
+ else{const V=res.V||{ai:{mood:'Found',bar:'FOUND.EXE',t:'흔적 찾았어!',g:'AI 생성 관련 기록이 확인되었어요',tag:'기록 확인',fill:1,lv:null,say:(res.gen||'AI 생성 표시')+' 기록이 파일에 남아 있어.',desc:'파일 안에 생성 도구가 남긴 기록이 들어 있어요. 추측이 아니라 기록을 읽은 결과예요. 다만 기록의 서명까지 검증한 것은 아니에요.'},
+   partial:{mood:'Found',bar:'FOUND.EXE',t:'흔적 찾았어!',g:'AI 편집 관련 기록이 확인되었어요',tag:res.demo?'추정':'기록 확인',fill:!res.demo,lv:null,say:res.demo?'배경 하늘이 AI로 바뀐 것 같아.':'일부에 AI가 쓰였다는 기록이 있어.',desc:res.demo?'사람은 실제 촬영으로 보이고, 배경 하늘만 AI로 바뀐 것으로 보여요.':'AI 요소가 합성되었다는 표시나 생성형 편집 도구의 기록이 들어 있어요.'},
+   clean:{mood:'Done',bar:'NO RECORD FOUND',t:'기록은 안 보여',g:'AI 관련 기록을 확인하지 못했어요',tag:'기록 미확인',fill:0,lv:null,say:[res.make,res.model].filter(Boolean).join(' ')+' 촬영 기록이 남아 있어.',desc:'AI 관련 기록은 확인되지 않았고 카메라 정보가 남아 있어요. 기록이 없다고 AI를 쓰지 않았다는 뜻은 아니에요.'}}[res.verdict];
   drawRay($('rayRes'),V.mood,3);$('resBar').textContent=V.bar;const sy=$('resSay');sy.textContent='';sy.append(V.say);$('resGrade').textContent=V.g;$('levels').hidden=$('lv').hidden=V.lv==null;$('resTag').textContent=V.tag;$('resTag').className='tag'+(V.fill?' fill':'');$('resDemo').hidden=!res.demo;$('resDesc').textContent=V.desc;
   const lv=[...$('levels').children],lb=[...$('lv').children];lv.forEach(d=>d.className='');lb.forEach((d,i)=>d.className=i===V.lv?'cur':'');for(let i=0;V.lv!=null&&i<=V.lv;i++)setTimeout(()=>lv[i].className=i===V.lv?'cur':'on',150+i*160);
   setState('result');const w=$('resWin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}
