@@ -204,7 +204,8 @@ body[data-state=scan] .table,body[data-state=result] .table,body[data-state=unsu
 .choices{flex-direction:column;gap:10px}
 [data-view=app] .choices{order:-1}
 .choice{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 30px 12px 14px;border:2px solid var(--neon);background:var(--ink);text-align:left;position:relative;transition:transform .08s steps(2);animation:in .25s steps(4) both}
-.choice:nth-child(2){animation-delay:.07s}.choice:nth-child(3){animation-delay:.14s}
+.choice[data-c="2"]{animation-delay:.07s}.choice[data-c="3"]{animation-delay:.14s}
+.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px -4px;font-size:12px;color:var(--sub)}.grp b{font-family:var(--kpx);font-weight:400;font-size:14px;color:var(--text)}.grp.g2{margin-top:8px}[data-view=app][data-state=home] .grp{flex:none}
 .choice .tx{display:block;min-width:0}
 .choice .tx i{display:inline-block;font-family:var(--px);font-style:normal;font-size:10px;color:var(--neon);letter-spacing:1px;margin-bottom:2px}
 .choice b{display:block;font-family:var(--kpx);font-size:17px;color:var(--text);line-height:1.3}
@@ -224,7 +225,7 @@ body[data-state=scan] .table,body[data-state=result] .table,body[data-state=unsu
 .choice:hover .ico.i3::after,.choice:focus-visible .ico.i3::after,.choice.go .ico.i3::after{opacity:1;animation:sweep 1s linear infinite}
 @media (hover:hover){.choice:hover{background:var(--neon)}.choice:hover b,.choice:hover small,.choice:hover .tx i{color:var(--ink)}.choice:hover::after{background:var(--ink)}.choice:hover .ico{border-color:var(--ink)}}
 .choice.go{background:var(--neon)}.choice.go b,.choice.go small,.choice.go .tx i{color:var(--ink)}.choice.go::after{background:var(--ink)}.choice.go .ico{border-color:var(--ink)}
-[data-view=web] .choice b{font-size:18px}[data-view=web] .choice small{font-size:13px}
+[data-view=web] .choice{min-height:70px;padding-top:9px;padding-bottom:9px}[data-view=web] .choice b{font-size:18px}[data-view=web] .choice small{font-size:13px}
 /* app home: only the three situations */
 [data-view=app][data-state=home] .left,[data-view=app][data-state=home] #homeTop,[data-view=app][data-state=home] .hist,[data-view=app][data-state=home] details.s-home{display:none}
 [data-view=app][data-state=home] .choices{flex:1;min-height:0}
@@ -397,11 +398,13 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
 
   <div class="right">
    <!-- HOME -->
-   <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>어떤 상황이야?</b>골라주면 거기서부터 같이 볼게.</div></div>
+   <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>뭘 확인해 볼까?</b>남이 올린 거야, 내가 만든 거야?</div></div>
    <div class="s-home choices" id="choices">
+    <p class="grp"><b>다른 사람이 올린 콘텐츠</b><span>콘텐츠 이용자</span></p>
     <button class="choice" data-c="1" onclick="choose(1)"><span class="ico i1"><em>AI</em></span><span class="tx"><i>01</i><b>라벨이 붙어 있어</b><small>이 AI 라벨이 무슨 뜻인지 알려줘</small></span></button>
     <button class="choice" data-c="2" onclick="choose(2)"><span class="ico i2"><em>?</em></span><span class="tx"><i>02</i><b>라벨은 없는데 의심돼</b><small>확인할 방법이 있는지 알려줘</small></span></button>
-    <button class="choice" data-c="3" onclick="choose(3)"><span class="ico i3"><em>AI</em><u>MY</u></span><span class="tx"><i>03</i><b>내 게시물에 라벨이 붙었어</b><small>원본 파일에서 이유를 찾아줘</small></span></button>
+    <p class="grp g2"><b>내가 만든 콘텐츠</b><span>콘텐츠 창작자</span></p>
+    <button class="choice" data-c="3" onclick="choose(3)"><span class="ico i3"><em>AI</em><u>MY</u></span><span class="tx"><i>03</i><b>내 게시물에 라벨이 붙었어</b><small>원본 파일의 제작 기록을 확인해줘</small></span></button>
    </div>
    <div class="s-table"><button class="back" onclick="setState('home')">처음으로</button></div>
    <div class="say s-table"><canvas id="rayTab" width="90" height="75"></canvas><div class="bubble"><b>원본 파일을 올려줘</b>어떤 기록 때문에 라벨이 붙는지 찾아볼게.</div></div>
@@ -492,13 +495,13 @@ drawRay($('rayHi'),'Idle',4);drawRay($('rayScan'),'Scan',4,.5);drawRay($('rayRes
 let hi='idle',lastAct=Date.now();
 function setHi(m){if(hi===m)return;hi=m;const b=$('hiSay');b.textContent='';if(m==='wow'){b.append(el('b','','오, 그거 줘봐!'),'검사대에 놓으면 바로 비춰볼게.');drawRay($('rayHi'),'Wow',4);}
  else if(m==='sleep'){b.append(el('b','','zZ...'),'심심해. 아무 이미지나 올려줘.');drawRay($('rayHi'),'Idle',4,null,true);}
- else{b.append(el('b','','어떤 상황이야?'),'골라주면 거기서부터 같이 볼게.');drawRay($('rayHi'),'Idle',4);}}
+ else{b.append(el('b','','뭘 확인해 볼까?'),'남이 올린 거야, 내가 만든 거야?');drawRay($('rayHi'),'Idle',4);}}
 addEventListener('mousemove',e=>{if(!matchMedia('(hover:hover)').matches||document.body.dataset.state!=='home')return;const r=$('rayHi').getBoundingClientRect();if(!r.width)return;const ex=r.left+r.width*.6,ey=r.top+r.height*.3,dx=e.clientX-ex,dy=e.clientY-ey,g=[Math.abs(dx)>70?Math.sign(dx):0,Math.abs(dy)>70?Math.sign(dy):0];if(g[0]!==gaze[0]||g[1]!==gaze[1]){gaze=g;if(hi==='idle')drawRay($('rayHi'),'Idle',4);}});
 setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');return;}drawRay($('rayHi'),'Idle',4,null,true);setTimeout(()=>hi==='idle'&&drawRay($('rayHi'),'Idle',4),130);}},3200);
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
-let Z=1;function fitHome(){$('table').style.height='';const d=$('device');if(document.body.dataset.view==='web'&&innerWidth>900){if(document.body.dataset.state==='home'){d.style.zoom=1;const top=d.getBoundingClientRect().top+scrollY,need=d.offsetHeight+12;Z=Math.max(.7,Math.min(1,(innerHeight-top-44)/need));}d.style.zoom=Z;}else{Z=1;d.style.zoom='';}}
+let Z=1;function fitHome(){$('table').style.height='';const d=$('device');if(document.body.dataset.view==='web'&&innerWidth>900){if(document.body.dataset.state==='home'){d.style.zoom=1;const top=d.getBoundingClientRect().top+scrollY,need=d.offsetHeight+12;Z=Math.max(.66,Math.min(1,(innerHeight-top-44)/need));}d.style.zoom=Z;}else{Z=1;d.style.zoom='';}}
 addEventListener('resize',fitHome);
 function setView(v){if(v==='web'&&document.body.dataset.state==='table')document.body.dataset.state='home';document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
 let wipeT=0;$('wipe').addEventListener('animationend',()=>$('wipe').classList.remove('go'));
@@ -550,8 +553,8 @@ function pickFile(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.
 function again(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);}else setState('home');}
 const PICK={1:['라벨 읽어줄게','무슨 뜻인지 풀어줄게.','Wow'],2:['같이 확인해보자','확인할 수 있는 것부터 차례로.','Unsure'],3:['속을 비춰볼게','파일에 남은 기록을 읽어줄게.','Scan']};
 function pickHi(n){hi='pick';const b=$('hiSay'),P=PICK[n];b.textContent='';b.append(el('b','',P[0]),P[1]);drawRay($('rayHi'),P[2],4,.6);}
-function choose(n){const go=()=>{[...$('choices').children].forEach(c=>c.classList.remove('go'));hi='x';setHi('idle');(n===1?openLabel:n===2?openGuide:pickFile)();};
- if(matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return;}pickHi(n);$('choices').children[n-1].classList.add('go');setTimeout(go,260);}
+function choose(n){const go=()=>{$('choices').querySelectorAll('.choice').forEach(c=>c.classList.remove('go'));hi='x';setHi('idle');(n===1?openLabel:n===2?openGuide:pickFile)();};
+ if(matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return;}pickHi(n);$('choices').querySelector('.choice[data-c="'+n+'"]').classList.add('go');setTimeout(go,260);}
 document.addEventListener('DOMContentLoaded',()=>{});
 function relText(res){const v=res.verdict,T=$('relT'),D=$('relD');
  if(v==='ai'){T.textContent='이 기록 때문에 AI 라벨이 붙을 수 있어요';D.textContent='SNS는 파일 안의 AI 표시와 제작 기록을 읽어 라벨을 붙여요. 이 파일에는 "AI로 생성"이라는 기록이 남아 있어요.';}
@@ -680,7 +683,7 @@ let saved=[];try{saved=JSON.parse(localStorage.getItem('rayon-history')||'[]');}
 saved=saved.filter(r=>r.s!=='YouTube');saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v,r.g));
 const OB=[
  ['Idle',0,'안녕, 난 레이야','SNS의 AI 라벨이 헷갈릴 때 같이 봐주는 곳이야. 쓰는 법은 세 가지만 알면 돼.'],
- ['Wow',0,'먼저 상황을 골라','홈에서 지금 상황에 맞는 카드를 누르면 돼.',[['i1','AI','라벨이 붙어 있어','그 라벨이 무슨 뜻인지 풀어줘'],['i2','?','라벨은 없는데 의심돼','확인할 순서를 알려줘'],['i3','AI','내 게시물에 붙었어','원본 파일에서 이유를 찾아줘']]],
+ ['Wow',0,'먼저 상황을 골라','홈에서 지금 상황에 맞는 카드를 누르면 돼.',[['i1','AI','라벨이 붙어 있어','그 라벨이 무슨 뜻인지 풀어줘'],['i2','?','라벨은 없는데 의심돼','확인할 순서를 알려줘'],['i3','AI','내 게시물에 붙었어','원본 파일의 제작 기록을 확인해줘']]],
  ['Scan',1,'검사대에 올리면 비춰볼게','원본 파일을 올리면 결과 화면이 이렇게 나와.',[['k','↔','손잡이를 좌우로 끌기','원본과 엑스레이를 나란히 비교'],['k','▸','근거를 눌러 펼치기','어떤 기록을 읽었는지와 용어 설명'],['k','▣','결과 카드','판정과 근거를 이미지 한 장으로 저장']]],
  ['Unsure',0,'모르면 모른다고 할게','AI인지 아닌지 대신 맞혀주지는 않아. 확인된 것과 모르는 것을 나눠서 말해줄게. 파일은 이 기기 밖으로 안 나가.']];let obI=0;
 function obDraw(){const o=OB[obI],N=OB.length;drawRay($('obRay'),o[0],o[4]?3:5,o[1]);$('obT').textContent=o[2];$('obD').textContent=o[3];$('obN').textContent=(obI+1)+'/'+N;const X=$('obX');X.textContent='';X.hidden=!o[4];(o[4]||[]).forEach(r=>{const li=el('li'),ic=el('span',r[0]==='k'?'kico':'ico '+r[0]),tx=el('span','otx');if(r[0]==='k')ic.textContent=r[1];else ic.append(el('em','',r[1]));tx.append(el('b','',r[2]),r[3]);li.append(ic,tx);X.append(li);});
@@ -738,7 +741,7 @@ function sample(kind){const c=document.createElement('canvas');c.width=kind==='s
 try{if(!localStorage.getItem('rayon-onboarded'))openOb();}catch(e){}
 fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 $('imgA').addEventListener('error',()=>{if(cur&&cur.link){cur.url='';$('imgA').hidden=$('imgB').hidden=true;$('noprev').hidden=false;$('noprev').textContent='NO PREVIEW';$('split').classList.remove('has');$('xbtn').hidden=true;}});
-[...$('choices').children].forEach(c=>{const n=+c.dataset.c;c.addEventListener('mouseenter',()=>pickHi(n));c.addEventListener('focus',()=>pickHi(n));const off=()=>{if(hi==='pick'){hi='x';setHi('idle');}};c.addEventListener('mouseleave',off);c.addEventListener('blur',off);});
+$('choices').querySelectorAll('.choice').forEach(c=>{const n=+c.dataset.c;c.addEventListener('mouseenter',()=>pickHi(n));c.addEventListener('focus',()=>pickHi(n));const off=()=>{if(hi==='pick'){hi='x';setHi('idle');}};c.addEventListener('mouseleave',off);c.addEventListener('blur',off);});
 (()=>{const L=$('guideList'),items=[...L.children],upd=()=>{const n=items.filter(l=>l.classList.contains('done')).length;$('guideSay').textContent=n===0?'확인한 건 눌러서 체크해 봐.':n<items.length?n+'/'+items.length+' 확인했어. 계속 가보자.':'다 확인했네. 그래도 모르겠다면, 모르는 게 맞는 답이야.';drawRay($('rayGuide'),n===items.length?'Done':'Unsure',3);};
  items.forEach(li=>{li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');const t=()=>{const d=li.classList.toggle('done');li.setAttribute('aria-checked',d);upd();};li.addEventListener('click',t);li.addEventListener('keydown',e=>{if(e.target===li&&(e.key===' '||e.key==='Enter')){e.preventDefault();t();}});});})();
 </script>
