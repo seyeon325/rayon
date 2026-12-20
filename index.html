@@ -177,6 +177,7 @@ body:not([data-state=home]) .table{border-style:solid}
 }
 @keyframes pulse{50%{transform:scale(1.18)}}
 @media (max-width:480px){.statusbar{display:none}.htxt{display:none}[data-view=app] .head{height:52px;padding-top:10px}[data-view=app] .scroll{height:calc(100% - 52px)}}
+[data-view=app] .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-24px;padding-right:24px}[data-view=app] .chips::-webkit-scrollbar{display:none}[data-view=app] .chips>*{flex:none}
 #ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
@@ -223,7 +224,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),
   <div class="right">
    <!-- HOME -->
    <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>뭐든 올려봐!</b>의심 가는 이미지, 내가 속까지 비춰볼게.</div></div>
-   <div class="s-home">
+   <div class="s-home" id="homeTop">
     <label class="btn pick v-web" for="file">파일 골라서 검사하기</label>
     <div class="sub" style="margin-bottom:6px">링크 분석 <span class="tag off">준비 중</span> 지금은 예시 결과만 볼 수 있어요</div>
     <div class="linkrow"><input id="link" placeholder="SNS 링크 붙여넣기" aria-label="SNS 링크"><button onclick="startLink()">예시 보기</button></div>
@@ -304,8 +305,10 @@ setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');ret
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
-function setView(v){document.body.dataset.view=v;$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
-function setState(s){if(document.body.dataset.state!==s){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||cur.video||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}}
+function fitHome(){const t=$('table'),b=document.body.dataset;t.style.height='';if(b.view!=='app'||b.state!=='home')return;const sc=$('scroll'),free=sc.getBoundingClientRect().bottom-$('homeTop').getBoundingClientRect().bottom+8;if(sc.scrollTop<2)t.style.height=Math.max(170,t.offsetHeight+free)+'px';}
+addEventListener('resize',fitHome);
+function setView(v){document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
+function setState(s){if(document.body.dataset.state!==s){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||cur.video||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}fitHome();}
 if(window.innerWidth>=1000)setView('web');
 
 /* ================= real file analysis ================= */
@@ -471,6 +474,7 @@ function sample(kind){const c=document.createElement('canvas');c.width=kind==='s
   handleFile(new File([bytes],name,{type:'image/png'}));},'image/png');}
 
 try{if(!localStorage.getItem('rayon-onboarded'))openOb();}catch(e){}
+fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 </script>
 </body>
 </html>
