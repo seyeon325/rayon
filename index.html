@@ -339,6 +339,11 @@ button.tag,a.tag{border-color:var(--dim)}
 [data-view=web] .greet .bubble b{font-size:24px}
 .choice b{font-size:18px}[data-view=web] .choice b{font-size:19px}
 .sum{color:var(--sub)}
+/* web idle screens: the exam table grows to the height of the right panel */
+[data-view=web][data-state=home] .scroll,[data-view=web][data-state=label] .scroll,[data-view=web][data-state=guide] .scroll{align-items:stretch}
+[data-view=web][data-state=home] .left>div,[data-view=web][data-state=label] .left>div,[data-view=web][data-state=guide] .left>div{display:flex;flex-direction:column;height:100%}
+[data-view=web][data-state=home] .table,[data-view=web][data-state=label] .table,[data-view=web][data-state=guide] .table{flex:1;height:auto;min-height:480px}
+[data-view=web] .wrap{padding-bottom:24px}
 #ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
@@ -493,7 +498,7 @@ setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');ret
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
-let Z=1;function fitHome(){$('table').style.height='';const d=$('device');if(document.body.dataset.view==='web'&&innerWidth>900){if(document.body.dataset.state==='home'){d.style.zoom=1;const top=d.getBoundingClientRect().top+scrollY,need=d.offsetHeight+18;Z=Math.max(.7,Math.min(1,(innerHeight-top-14)/need));}d.style.zoom=Z;}else{Z=1;d.style.zoom='';}}
+let Z=1;function fitHome(){$('table').style.height='';const d=$('device');if(document.body.dataset.view==='web'&&innerWidth>900){if(document.body.dataset.state==='home'){d.style.zoom=1;const top=d.getBoundingClientRect().top+scrollY,need=d.offsetHeight+12;Z=Math.max(.7,Math.min(1,(innerHeight-top-44)/need));}d.style.zoom=Z;}else{Z=1;d.style.zoom='';}}
 addEventListener('resize',fitHome);
 function setView(v){if(v==='web'&&document.body.dataset.state==='table')document.body.dataset.state='home';document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
 let wipeT=0;$('wipe').addEventListener('animationend',()=>$('wipe').classList.remove('go'));
