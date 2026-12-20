@@ -407,7 +407,9 @@ async function analyze(file){
 
 
 const SYN={n:'숨은 워터마크 (SynthID)',st:'no',tag:'직접 확인',d:'Google, OpenAI 등의 AI 이미지·영상에는 픽셀에 숨은 워터마크가 들어가요. RAYON은 읽지 못하지만 공개된 SynthID Detector에 올리면 확인할 수 있어요. 안 나와도 사람이 만든 것이라는 뜻은 아니에요.',href:'https://synthid.com',hrefText:'SynthID Detector 열기'};
-const YT_KEY=(()=>{try{const q=new URLSearchParams(location.search).get('ytkey');if(q){localStorage.setItem('rayon-ytkey',q);history.replaceState(null,'',location.pathname);}return localStorage.getItem('rayon-ytkey')||window.RAYON_YT_KEY||'';}catch(e){return window.RAYON_YT_KEY||'';}})();
+/* YouTube Data API key: restricted to https://seyeon325.github.io/* and to YouTube Data API v3 only */
+const YT_DEFAULT='AIzaSyD76jqyqWGJHPbJnQWordA3czFywHcIr10';
+const YT_KEY=(()=>{try{const q=new URLSearchParams(location.search).get('ytkey');if(q){localStorage.setItem('rayon-ytkey',q);history.replaceState(null,'',location.pathname);}return localStorage.getItem('rayon-ytkey')||YT_DEFAULT;}catch(e){return YT_DEFAULT;}})();
 function parseLink(t){t=(t||'').trim();if(!t)return null;if(!/^https?:\/\//i.test(t)&&/^[\w-]+(\.[\w-]+)+\//.test(t))t='https://'+t;let u;try{u=new URL(t);}catch(e){return {bad:1};}const h=u.hostname.replace(/^(www|m)\./,'');
  if(h==='youtu.be')return {p:'YouTube',id:u.pathname.slice(1).split('/')[0],url:t};
  if(/(^|\.)youtube\.com$/.test(h)){const m=u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/);const id=m?m[2]:u.searchParams.get('v');return id?{p:'YouTube',id,url:t,shorts:!!(m&&m[1]==='shorts')}:{p:'YouTube',url:t,noid:1};}
