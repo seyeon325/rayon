@@ -258,6 +258,8 @@ body[data-state=scan] .table,body[data-state=result] .table,body[data-state=unsu
 .rel b{display:block;font-family:var(--kpx);font-size:15px;color:var(--neon)}
 .rel p{margin:6px 0 12px;font-size:13px;line-height:1.6;color:var(--text)}
 [data-view=app] .rel .tag,[data-view=app] .guide .tag{min-height:44px;line-height:40px}
+[data-view=web] #recent li:nth-child(n+3){display:none}
+[data-view=web][data-state=home] .right{gap:18px}
 #ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
@@ -318,7 +320,6 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    </div>
    <div class="s-home hist"><div class="label">RECENT</div><div style="text-align:right"><button class="sub linkb" onclick="clearHistory()">내 기록 지우기</button></div>
     <ul class="list" id="recent"></ul></div>
-   <details class="s-home sub v-web"><summary style="cursor:pointer;color:var(--neon);min-height:44px">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
 
    <!-- LABEL DECODER -->
    <div class="s-label"><button class="back" onclick="setState('home')">처음으로</button></div>
@@ -406,7 +407,7 @@ setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');ret
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
-function fitHome(){$('table').style.height='';}
+let Z=1;function fitHome(){$('table').style.height='';const d=$('device');if(document.body.dataset.view==='web'&&innerWidth>900){if(document.body.dataset.state==='home'){d.style.zoom=1;const top=d.getBoundingClientRect().top+scrollY,need=d.offsetHeight+18;Z=Math.max(.7,Math.min(1,(innerHeight-top-14)/need));}d.style.zoom=Z;}else{Z=1;d.style.zoom='';}}
 addEventListener('resize',fitHome);
 function setView(v){if(v==='web'&&document.body.dataset.state==='table')document.body.dataset.state='home';document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
 let wipeT=0;$('wipe').addEventListener('animationend',()=>$('wipe').classList.remove('go'));
@@ -552,7 +553,7 @@ const tb=$('table');['dragenter','dragover'].forEach(t=>tb.addEventListener(t,e=
 ['dragleave','drop'].forEach(t=>tb.addEventListener(t,e=>{e.preventDefault();tb.classList.remove('drag');}));
 ['dragenter','dragover'].forEach(t=>tb.addEventListener(t,()=>{if(document.body.dataset.state==='home')$('readout').textContent='DROP TO SCAN';}));tb.addEventListener('dragleave',()=>{if(document.body.dataset.state==='home')$('readout').textContent='TABLE 01 · READY';});
 ['dragenter','dragover'].forEach(t=>tb.addEventListener(t,()=>setHi('wow')));['dragleave','drop'].forEach(t=>tb.addEventListener(t,()=>setHi('idle')));
-tb.addEventListener('mousemove',e=>{if(document.body.dataset.state!=='home'||!matchMedia('(hover:hover)').matches)return;const r=tb.getBoundingClientRect(),mx=Math.round(e.clientX-r.left),my=Math.round(e.clientY-r.top);tb.style.setProperty('--mx',mx+'px');tb.style.setProperty('--my',my+'px');tb.classList.add('aim');$('readout').textContent='X '+String(mx).padStart(3,'0')+' · Y '+String(my).padStart(3,'0');});
+tb.addEventListener('mousemove',e=>{if(document.body.dataset.state!=='home'||!matchMedia('(hover:hover)').matches)return;const r=tb.getBoundingClientRect(),mx=Math.round((e.clientX-r.left)/Z),my=Math.round((e.clientY-r.top)/Z);tb.style.setProperty('--mx',mx+'px');tb.style.setProperty('--my',my+'px');tb.classList.add('aim');$('readout').textContent='X '+String(mx).padStart(3,'0')+' · Y '+String(my).padStart(3,'0');});
 tb.addEventListener('mouseleave',()=>{tb.style.removeProperty('--mx');tb.style.removeProperty('--my');tb.classList.remove('aim');if(document.body.dataset.state==='home')$('readout').textContent='TABLE 01 · READY';});
 addEventListener('paste',e=>{if(!IDLE.includes(document.body.dataset.state))return;const f=e.clipboardData&&[...e.clipboardData.files][0];if(f){e.preventDefault();handleFile(f);return;}});
 tb.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f);});
@@ -583,7 +584,7 @@ const HELP={'제작 기록 (C2PA)':'사진·영상이 어떤 도구로 만들어
 const LABELS={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',unsure:'판단 어려움'};
 function addRecent(n,meta,v,g){const li=el('li'),t=el('div','t');t.append(el('b','',n),el('small','',meta));li.append(t);const lab=el('span','lab',g||LABELS[v]);if(v==='unsure')lab.style.color='var(--sub)';li.append(lab);$('recent').prepend(li);}
 let saved=[];try{saved=JSON.parse(localStorage.getItem('rayon-history')||'[]');}catch(e){}
-saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v,r.g));
+saved=saved.filter(r=>r.s!=='YouTube');saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v,r.g));
 const OB=[['Idle',0,'안녕, 난 레이야','SNS의 AI 라벨이 헷갈릴 때 같이 봐줄게. 라벨의 뜻, 확인하는 방법, 라벨이 붙은 이유까지.'],['Scan',1,'엑스레이로 비춰볼게','원본 파일이 있으면 그 안에 남은 기록을 읽어서, 어떤 기록 때문에 라벨이 붙는지 찾아줄게.'],['Unsure',0,'모르면 모른다고 할게','AI인지 아닌지 대신 맞혀주지는 않아. 확인된 것과 모르는 것을 나눠서 말해줄게. 파일은 이 기기 밖으로 안 나가.']];let obI=0;
 function obDraw(){const o=OB[obI];drawRay($('obRay'),o[0],5,o[1]);$('obT').textContent=o[2];$('obD').textContent=o[3];$('obN').textContent=(obI+1)+'/3';[...$('obDots').children].forEach((d,i)=>d.classList.toggle('on',i===obI));$('obNext').textContent=obI===2?'검사 시작하기':'다음';$('obSkip').style.visibility=obI===2?'hidden':'visible';}
 function openOb(){obI=0;obDraw();$('ob').hidden=false;$('obNext').focus();}
