@@ -217,7 +217,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),
     </div>
     <input type="file" id="file" accept="image/*,video/*" hidden>
     <div class="fname s-scan s-done" id="fileLine"></div>
-    <div class="sub s-home" style="margin-top:10px">제작 기록 · AI 표시 · 생성기 이름 · 카메라 정보를 읽어요. 파일은 이 기기 밖으로 나가지 않아요.</div>
+    <div class="sub s-home" id="homeNote" style="margin-top:10px"><span class="v-web">제작 기록 · AI 표시 · 생성기 이름 · 카메라 정보를 읽어요. </span>파일은 이 기기 밖으로 나가지 않아요.</div>
    </div>
   </div>
 
@@ -225,6 +225,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),
    <!-- HOME -->
    <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>뭐든 올려봐!</b>의심 가는 이미지, 내가 속까지 비춰볼게.</div></div>
    <div class="s-home" id="homeTop">
+    <div class="label v-app" style="margin-bottom:12px">EXAMPLE</div>
     <label class="btn pick v-web" for="file">파일 골라서 검사하기</label>
     <div class="sub" style="margin-bottom:6px">링크 분석 <span class="tag off">준비 중</span> 지금은 예시 결과만 볼 수 있어요</div>
     <div class="linkrow"><input id="link" placeholder="SNS 링크 붙여넣기" aria-label="SNS 링크"><button onclick="startLink()">예시 보기</button></div>
@@ -235,7 +236,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok),
      <li data-ex="1"><div class="t"><b>초원 풍경 영상</b><small>예시 · Instagram</small></div><span class="lab">부분 생성</span></li>
      <li data-ex="1"><div class="t"><b>꽃 이미지</b><small>예시 · 스크린샷</small></div><span class="lab" style="color:var(--sub)">판단 어려움</span></li>
     </ul></div>
-   <details class="s-home sub"><summary style="cursor:pointer;color:var(--neon);min-height:44px">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
+   <details class="s-home sub v-web"><summary style="cursor:pointer;color:var(--neon);min-height:44px">읽을 수 있는 생성기 보기</summary><p style="margin:8px 0 0;line-height:1.7">ChatGPT, Gemini·Nano Banana, Grok, Copilot·Designer, Adobe Firefly, Midjourney, Meta AI, FLUX, Ideogram, Canva AI, Stable Diffusion, ComfyUI, NovelAI. 숨은 워터마크와 픽셀 탐지는 못 해요. 기록이 없으면 "판단 어려움"이라고 말해요.</p></details>
 
    <!-- SCAN -->
    <div class="say s-scan"><canvas id="rayScan" width="120" height="100"></canvas><div class="bubble"><b id="scanMsg" aria-live="polite">투시하는 중...</b><span id="scanLog">FILE</span></div></div>
@@ -305,7 +306,7 @@ setInterval(()=>{if(hi==='idle'){if(Date.now()-lastAct>25000){setHi('sleep');ret
 ['pointermove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(hi==='sleep')setHi('idle');},{passive:true}));
 
 /* ================= view / state ================= */
-function fitHome(){const t=$('table'),b=document.body.dataset;t.style.height='';if(b.view!=='app'||b.state!=='home')return;const sc=$('scroll'),free=sc.getBoundingClientRect().bottom-$('homeTop').getBoundingClientRect().bottom+8;if(sc.scrollTop<2)t.style.height=Math.max(170,t.offsetHeight+free)+'px';}
+function fitHome(){const t=$('table'),b=document.body.dataset;t.style.height='';if(b.view!=='app'||b.state!=='home')return;const sc=$('scroll'),free=sc.getBoundingClientRect().bottom-$('homeNote').getBoundingClientRect().bottom-14;if(sc.scrollTop<2)t.style.height=Math.max(170,t.offsetHeight+free)+'px';}
 addEventListener('resize',fitHome);
 function setView(v){document.body.dataset.view=v;requestAnimationFrame(fitHome);$('vApp').classList.toggle('on',v==='app');$('vWeb').classList.toggle('on',v==='web');}
 function setState(s){if(document.body.dataset.state!==s){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');}document.body.dataset.state=s;$('scroll').scrollTop=0;$('shot').hidden=s==='home';$('xbtn').hidden=!(cur&&cur.url)||cur.video||s==='home'||s==='scan';if(s==='home'){setX(0);$('readout').textContent='TABLE 01 · READY';$('pins').textContent='';$('stamp').hidden=true;}fitHome();}
