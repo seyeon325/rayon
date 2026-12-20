@@ -260,6 +260,11 @@ body[data-state=scan] .table,body[data-state=result] .table,body[data-state=unsu
 [data-view=app] .rel .tag,[data-view=app] .guide .tag{min-height:44px;line-height:40px}
 [data-view=web] #recent li:nth-child(n+3){display:none}
 [data-view=web][data-state=home] .right{gap:18px}
+/* Korean line breaks: break between words, and avoid a lone last word */
+body{word-break:keep-all}
+.bubble,.obody p,.obody h2{text-wrap:balance}
+.lab dd,.guide li,.rel p,.ev p,#resDesc,.choice small,.sub{text-wrap:pretty}
+.greet .bubble{flex:1}
 #ob{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 .obox{width:100%;max-width:360px;border:2px solid var(--neon);background:var(--ink);box-shadow:6px 6px 0 var(--dim)}
 .obar{background:var(--neon);color:var(--ink);font-family:var(--px);font-size:11px;letter-spacing:1px;padding:6px 10px;display:flex;justify-content:space-between}
@@ -455,7 +460,7 @@ function openGuide(){setState('guide');drawRay($('rayGuide'),'Unsure',3);}
 const isApp=()=>document.body.dataset.view==='app';
 function pickFile(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);return;}if(document.body.dataset.state!=='home')setState('home');hiMsg('원본 파일을 올려줘','어떤 기록 때문에 라벨이 붙는지 찾아볼게.');$('file').click();}
 function again(){if(isApp()){setState('table');drawRay($('rayTab'),'Scan',3,.6);}else setState('home');}
-const PICK={1:['라벨 읽어줄게','플랫폼마다 무슨 뜻인지 풀어줄게.','Wow'],2:['같이 확인해보자','확인할 수 있는 것부터 순서대로.','Unsure'],3:['속을 비춰볼게','원본 파일에 남은 기록을 읽어줄게.','Scan']};
+const PICK={1:['라벨 읽어줄게','무슨 뜻인지 풀어줄게.','Wow'],2:['같이 확인해보자','확인할 수 있는 것부터 차례로.','Unsure'],3:['속을 비춰볼게','파일에 남은 기록을 읽어줄게.','Scan']};
 function pickHi(n){hi='pick';const b=$('hiSay'),P=PICK[n];b.textContent='';b.append(el('b','',P[0]),P[1]);drawRay($('rayHi'),P[2],4,.6);}
 function choose(n){const go=()=>{[...$('choices').children].forEach(c=>c.classList.remove('go'));hi='x';setHi('idle');(n===1?openLabel:n===2?openGuide:pickFile)();};
  if(matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches){go();return;}pickHi(n);$('choices').children[n-1].classList.add('go');setTimeout(go,260);}
