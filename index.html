@@ -345,7 +345,14 @@ button.tag,a.tag{border-color:var(--dim)}
 .obody{padding:24px 20px 20px;text-align:center}
 .obody canvas{image-rendering:pixelated;margin:0 auto 20px;display:block}
 .obody h2{font-family:var(--kpx);font-size:20px;color:var(--text);margin:0 0 10px;line-height:1.35}
-.obody p{font-family:var(--kr);font-size:14px;line-height:1.6;color:var(--sub);margin:0;min-height:68px}
+.obody p{font-family:var(--kr);font-size:14px;line-height:1.6;color:var(--sub);margin:0;min-height:46px}
+.obx{list-style:none;margin:12px 0 0;padding:0;text-align:left}
+.obx li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--dim);animation:in .2s steps(4) both}
+.obx li:nth-child(2){animation-delay:.08s}.obx li:nth-child(3){animation-delay:.16s}
+.obx .ico{width:40px;height:40px}.obx .ico.i2 em{font-size:12px;padding:4px 6px}
+.obx .kico{flex:none;width:40px;height:40px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--neon);background:var(--ink)}
+.obx .otx{font-size:12px;line-height:1.5;color:var(--sub)}.obx .otx b{display:block;font-family:var(--kpx);font-size:14px;color:var(--text)}
+.obody{min-height:0}
 .odots{display:flex;gap:6px;justify-content:center;margin:18px 0}
 .odots i{width:8px;height:8px;border:2px solid var(--dim)}
 .odots i.on{background:var(--neon);border-color:var(--neon)}
@@ -451,7 +458,7 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
  </div>
 </div></div>
 
-<div id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obT"><div class="obox"><div class="obar"><span>HELLO.EXE</span><span id="obN">1/3</span></div><div class="obody"><canvas id="obRay"></canvas><h2 id="obT"></h2><p id="obD"></p><div class="odots" id="obDots"><i></i><i></i><i></i></div><button class="btn" id="obNext" onclick="obStep(1)">다음</button><button class="oskip" id="obSkip" onclick="closeOb()">건너뛰기</button></div></div></div>
+<div id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="obT"><div class="obox"><div class="obar"><span>HELLO.EXE</span><span id="obN">1/4</span></div><div class="obody"><canvas id="obRay"></canvas><h2 id="obT"></h2><p id="obD"></p><ul class="obx" id="obX" hidden></ul><div class="odots" id="obDots"></div><button class="btn" id="obNext" onclick="obStep(1)">다음</button><button class="oskip" id="obSkip" onclick="closeOb()">건너뛰기</button></div></div></div>
 <div id="modal" hidden><div class="mbox"><img id="cardImg" alt="결과 카드"><div class="sub" style="margin:10px 0">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</div><button class="btn sec" onclick="document.getElementById('modal').hidden=true">닫기</button></div></div>
 <script>
 /* ================= RAY sprite ================= */
@@ -666,11 +673,16 @@ const LABELS={ai:'AI 생성',partial:'부분 생성',clean:'AI 기록 없음',un
 function addRecent(n,meta,v,g){const li=el('li'),t=el('div','t');t.append(el('b','',n),el('small','',meta));li.append(t);const lab=el('span','lab',g||LABELS[v]);if(v==='unsure')lab.style.color='var(--sub)';li.append(lab);$('recent').prepend(li);}
 let saved=[];try{saved=JSON.parse(localStorage.getItem('rayon-history')||'[]');}catch(e){}
 saved=saved.filter(r=>r.s!=='YouTube');saved.forEach(r=>addRecent(r.n,r.s+' · '+new Date(r.t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),r.v,r.g));
-const OB=[['Idle',0,'안녕, 난 레이야','SNS의 AI 라벨이 헷갈릴 때 같이 봐줄게. 라벨의 뜻, 확인하는 방법, 라벨이 붙은 이유까지.'],['Scan',1,'엑스레이로 비춰볼게','원본 파일이 있으면 그 안에 남은 기록을 읽어서, 어떤 기록 때문에 라벨이 붙는지 찾아줄게.'],['Unsure',0,'모르면 모른다고 할게','AI인지 아닌지 대신 맞혀주지는 않아. 확인된 것과 모르는 것을 나눠서 말해줄게. 파일은 이 기기 밖으로 안 나가.']];let obI=0;
-function obDraw(){const o=OB[obI];drawRay($('obRay'),o[0],5,o[1]);$('obT').textContent=o[2];$('obD').textContent=o[3];$('obN').textContent=(obI+1)+'/3';[...$('obDots').children].forEach((d,i)=>d.classList.toggle('on',i===obI));$('obNext').textContent=obI===2?'검사 시작하기':'다음';$('obSkip').style.visibility=obI===2?'hidden':'visible';}
+const OB=[
+ ['Idle',0,'안녕, 난 레이야','SNS의 AI 라벨이 헷갈릴 때 같이 봐주는 곳이야. 쓰는 법은 세 가지만 알면 돼.'],
+ ['Wow',0,'먼저 상황을 골라','홈에서 지금 상황에 맞는 카드를 누르면 돼.',[['i1','AI','라벨이 붙어 있어','그 라벨이 무슨 뜻인지 풀어줘'],['i2','?','라벨은 없는데 의심돼','확인할 순서를 알려줘'],['i3','AI','내 게시물에 붙었어','원본 파일에서 이유를 찾아줘']]],
+ ['Scan',1,'검사대에 올리면 비춰볼게','원본 파일을 올리면 결과 화면이 이렇게 나와.',[['k','↔','손잡이를 좌우로 끌기','원본과 엑스레이를 나란히 비교'],['k','▸','근거를 눌러 펼치기','어떤 기록을 읽었는지와 용어 설명'],['k','▣','결과 카드','판정과 근거를 이미지 한 장으로 저장']]],
+ ['Unsure',0,'모르면 모른다고 할게','AI인지 아닌지 대신 맞혀주지는 않아. 확인된 것과 모르는 것을 나눠서 말해줄게. 파일은 이 기기 밖으로 안 나가.']];let obI=0;
+function obDraw(){const o=OB[obI],N=OB.length;drawRay($('obRay'),o[0],o[4]?3:5,o[1]);$('obT').textContent=o[2];$('obD').textContent=o[3];$('obN').textContent=(obI+1)+'/'+N;const X=$('obX');X.textContent='';X.hidden=!o[4];(o[4]||[]).forEach(r=>{const li=el('li'),ic=el('span',r[0]==='k'?'kico':'ico '+r[0]),tx=el('span','otx');if(r[0]==='k')ic.textContent=r[1];else ic.append(el('em','',r[1]));tx.append(el('b','',r[2]),r[3]);li.append(ic,tx);X.append(li);});
+ const D=$('obDots');if(D.children.length!==N){D.textContent='';for(let i=0;i<N;i++)D.append(el('i'));}[...D.children].forEach((d,i)=>d.classList.toggle('on',i===obI));$('obNext').textContent=obI===N-1?'시작하기':'다음';$('obSkip').style.visibility=obI===N-1?'hidden':'visible';}
 function openOb(){obI=0;obDraw();$('ob').hidden=false;$('obNext').focus();}
 function closeOb(){$('ob').hidden=true;try{localStorage.setItem('rayon-onboarded','1');}catch(e){}}
-function obStep(d){if(obI+d>2){closeOb();return;}obI=Math.max(0,obI+d);obDraw();}
+function obStep(d){if(obI+d>OB.length-1){closeOb();return;}obI=Math.max(0,obI+d);obDraw();}
 function clearHistory(){saved=[];try{localStorage.removeItem('rayon-history');}catch(e){}[...$('recent').children].forEach(li=>{if(!li.dataset.ex)li.remove();});}
 function xrayHalf(x,X,Y,W,H){const d=x.getImageData(X,Y,W,H),p=d.data;for(let i=0;i<p.length;i+=4){let g=255-(p[i]*.299+p[i+1]*.587+p[i+2]*.114);g=Math.max(0,Math.min(255,(g-128)*1.35+128));p[i]=g*.22;p[i+1]=g;p[i+2]=g*.08;}x.putImageData(d,X,Y);}
 function makeCard(){if(!cur)return;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),N='#39FF14';x.fillStyle='#050505';x.fillRect(0,0,W,H);
