@@ -205,7 +205,7 @@ body[data-state=scan] .table,body[data-state=result] .table,body[data-state=unsu
 [data-view=app] .choices{order:-1}
 .choice{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 30px 12px 14px;border:2px solid var(--neon);background:var(--ink);text-align:left;position:relative;transition:transform .08s steps(2);animation:in .25s steps(4) both}
 .choice[data-c="2"]{animation-delay:.07s}.choice[data-c="3"]{animation-delay:.14s}
-.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px -4px;font-size:12px;color:var(--sub)}.grp b{font-family:var(--kpx);font-weight:400;font-size:14px;color:var(--text)}.grp.g2{margin-top:8px}[data-view=app][data-state=home] .grp{flex:none}
+.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px -4px;font-size:12px;color:var(--sub)}.grp b{font-family:var(--kpx);font-weight:400;font-size:14px;color:var(--text)}.grp.g2{margin-top:8px}.grp b{display:inline-flex;align-items:center;gap:7px}.gi{width:18px;height:18px;flex:none;fill:var(--neon);shape-rendering:crispEdges}[data-view=app][data-state=home] .grp{flex:none}
 .choice .tx{display:block;min-width:0}
 .choice .tx i{display:inline-block;font-family:var(--px);font-style:normal;font-size:10px;color:var(--neon);letter-spacing:1px;margin-bottom:2px}
 .choice b{display:block;font-family:var(--kpx);font-size:17px;color:var(--text);line-height:1.3}
@@ -443,10 +443,10 @@ body:not([data-state=home]):not([data-state=scan]) .pins:has(.ok) span:not(.ok):
    <!-- HOME -->
    <div class="say greet s-home"><canvas id="rayHi" width="120" height="100"></canvas><div class="bubble" id="hiSay"><b>뭘 확인해 볼까?</b>남이 올린 거야, 내가 만든 거야?</div></div>
    <div class="s-home choices" id="choices">
-    <p class="grp"><b>다른 사람이 올린 콘텐츠</b><span>콘텐츠 이용자</span></p>
+    <p class="grp"><b><svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="4" width="6" height="1"/><rect x="3" y="5" width="2" height="1"/><rect x="11" y="5" width="2" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="2"/><rect x="14" y="7" width="1" height="2"/><rect x="2" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="3" y="10" width="2" height="1"/><rect x="11" y="10" width="2" height="1"/><rect x="5" y="11" width="6" height="1"/><rect x="6" y="6" width="4" height="4"/></svg>다른 사람이 올린 콘텐츠</b><span>콘텐츠 이용자</span></p>
     <button class="choice" data-c="1" onclick="choose(1)"><span class="ico i1"><em>AI</em></span><span class="tx"><i>01</i><b>라벨이 붙어 있어</b><small>이 AI 라벨이 무슨 뜻인지 알려줘</small></span></button>
     <button class="choice" data-c="2" onclick="choose(2)"><span class="ico i2"><em>?</em></span><span class="tx"><i>02</i><b>라벨은 없는데 의심돼</b><small>확인할 방법이 있는지 알려줘</small></span></button>
-    <p class="grp g2"><b>내가 만든 콘텐츠</b><span>콘텐츠 창작자</span></p>
+    <p class="grp g2"><b><svg class="gi" viewBox="0 0 16 16" aria-hidden="true"><rect x="11" y="2" width="3" height="1"/><rect x="10" y="3" width="2" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="10" y="5" width="2" height="1"/><rect x="14" y="5" width="2" height="1"/><rect x="9" y="6" width="6" height="1"/><rect x="8" y="7" width="5" height="1"/><rect x="7" y="8" width="3" height="1"/><rect x="6" y="9" width="3" height="1"/><rect x="5" y="10" width="3" height="1"/><rect x="4" y="11" width="3" height="1"/><rect x="3" y="12" width="3" height="1"/><rect x="2" y="13" width="3" height="1"/><rect x="2" y="14" width="2" height="1"/></svg>내가 만든 콘텐츠</b><span>콘텐츠 창작자</span></p>
     <button class="choice" data-c="3" onclick="choose(3)"><span class="ico i3"><em>AI</em><u>MY</u></span><span class="tx"><i>03</i><b>내 게시물에 라벨이 붙었어</b><small>원본 파일의 제작 기록을 확인해줘</small></span></button>
    </div>
    <div class="s-table"><button class="back" onclick="setState('home')">처음으로</button></div>
@@ -839,7 +839,7 @@ function sample(kind){const c=document.createElement('canvas');c.width=kind==='s
   if(kind==='gem'){add('caBX',enc('jumb jumd c2pa urn:c2pa:sample c2pa.actions c2pa.created digitalSourceType http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia claim_generator Google Media Processing Services'));name='Gemini_Generated_Image_sample.png';}
   handleFile(new File([bytes],name,{type:'image/png'}));},'image/png');}
 
-try{if(!localStorage.getItem('rayon-onboarded'))document.querySelector('.helpb:not(.whyb)').classList.add('nudge');}catch(e){}
+openOb();
 fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 $('imgA').addEventListener('error',()=>{if(cur&&cur.link){cur.url='';$('imgA').hidden=$('imgB').hidden=true;$('noprev').hidden=false;$('noprev').textContent='NO PREVIEW';$('split').classList.remove('has');$('xbtn').hidden=true;}});
 $('choices').querySelectorAll('.choice').forEach(c=>{const n=+c.dataset.c;c.addEventListener('mouseenter',()=>pickHi(n));c.addEventListener('focus',()=>pickHi(n));const off=()=>{if(hi==='pick'){hi='x';setHi('idle');}};c.addEventListener('mouseleave',off);c.addEventListener('blur',off);});
